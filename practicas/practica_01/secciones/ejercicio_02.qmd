@@ -1,3 +1,35 @@
-# Ejercicio 2
+# Ejercicio 2. Transformación de Fisher
+
+## Enunciado
+
+La varianza de la transformación arcotangente hiperbólica del coeficiente de correlación solo depende del tamaño muestral. ¿Es verdadero o falso? Justificar la respuesta.
 
 ## Resolución
+
+**Alternativa a) Verdadero**, en el sentido de la aproximación de Fisher. Se consideran observaciones independientes de una distribución normal bivariada con correlación poblacional $-1<\rho<1$. Para el coeficiente de Pearson $r$, la transformación es
+
+$$
+z=\operatorname{atanh}(r)=\frac{1}{2}\ln\left(\frac{1+r}{1-r}\right).
+$$
+
+Como $\operatorname{Var}(r)\approx (1-\rho^2)^2/n$ y $g'(\rho)=1/(1-\rho^2)$, el método delta da, a primer orden,
+
+$$
+\operatorname{Var}(z)\approx [g'(\rho)]^2\operatorname{Var}(r)=\frac{1}{n}.
+$$
+
+La aproximación convencional de Fisher es $\operatorname{Var}(z)\approx 1/(n-3)$. Ambas expresiones aproximadas dependen solo de $n$, pero **la independencia respecto de $\rho$ no es una igualdad exacta para cualquier tamaño muestral**. La documentación de [GeneNet sobre la transformación de Fisher](https://search.r-project.org/CRAN/refmans/GeneNet/help/z.transform.html) es una referencia externa, distinta del material docente de la UNED.
+
+## Comprobación experimental y conclusión
+
+Se simularon 10.000 muestras por combinación de cinco tamaños y seis correlaciones, con semilla 42. La @fig-fisher utiliza resultados previamente generados. Para $n=5$, la varianza empírica de $r$ pasa de 0,25312 con $\rho=0$ a 0,00146 con $\rho=0,99$; las correspondientes varianzas de $z$ son 0,47838 y 0,40070, frente a la aproximación 0,5. La diferencia relativa respecto de Fisher varía entre el 4,3 % y el 19,9 % para $n=5$, y entre el 0,68 % y el 1,49 % para $n=500$. Todas las simulaciones fueron finitas.
+
+![Varianzas empíricas y aproximaciones teóricas; escala logarítmica vertical.](resultados/ejercicio_02.png){#fig-fisher}
+
+**Respuesta: a) Verdadero, en sentido aproximado.**
+
+Bajo el supuesto de normalidad bivariada, la transformación de Fisher estabiliza aproximadamente la varianza del coeficiente de correlación de Pearson, de modo que esta depende fundamentalmente del tamaño muestral y se aproxima mediante $1/(n-3)$.
+
+Los resultados de la simulación de Monte Carlo ilustran esta propiedad y muestran que la aproximación mejora, en general, al aumentar el tamaño muestral. No obstante, para muestras pequeñas persiste cierta dependencia respecto del coeficiente de correlación poblacional. Las estimaciones están sujetas a error de Monte Carlo y no demuestran una igualdad exacta.
+
+La fundamentación y el diseño se propusieron con ChatGPT (GPT-6.2); OpenAI Codex intervino en la implementación, ejecución y redacción. El [registro de IA](ia/ejercicio_02.md) conserva los detalles.
