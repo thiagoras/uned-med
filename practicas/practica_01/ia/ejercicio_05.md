@@ -257,3 +257,7 @@ Tras sustituir el carácter Unicode del encabezado, las compilaciones HTML y PDF
 ## Respuesta final de Codex
 
 La simulación muestra que al aumentar rho de 0 a 0,999 el VIF mediano pasa de 1,002 a 501,651 y la desviación de los coeficientes individuales de aproximadamente 0,14 a 3,17. En el escenario extremo aparecen signos negativos en el 17,5 % y el 16,8 % de los ajustes, mientras el RMSE medio de prueba se mantiene cercano a 2. La estabilidad de la suma y la capacidad predictiva observadas dependen del diseño y de que los datos futuros conserven condiciones comparables. Se ejecutaron las 5.000 repeticiones y sus comprobaciones, se inspeccionó el gráfico, se compilaron HTML y PDF y se comprobó la integridad de los ejercicios anteriores. Queda pendiente la revisión académica y estadística. No se realizaron commit ni push.
+
+## Nota de revisión académica y editorial global
+
+Las contribuciones de ChatGPT (GPT-6.2) son las comunicadas por el usuario en el prompt original; Codex implementó o redactó y validó según lo documentado arriba. Las transcripciones originales de las consultas a ChatGPT no están incluidas en este registro y quedan pendientes de incorporación. El estudiante proporcionó los requisitos y debe realizar la revisión académica y estadística; no se le atribuyen comprobaciones aún no documentadas. En la revisión global, Codex editó la presentación sin regenerar los resultados. Se conservan íntegros los mensajes registrados anteriormente.

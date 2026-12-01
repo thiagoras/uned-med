@@ -34,7 +34,7 @@ Rscript ejercicio_01.R
 Rscript ejercicio_01_test.R
 ```
 
-La prueba ejecuta el script principal, por lo que también vuelve a generar sus resultados y figuras. Los scripts usan rutas relativas al directorio de la práctica; los archivos `ejercicio_04.R` y `ejercicio_05.R` existentes aún están vacíos. Tras cambios en datos o scripts, revisar las salidas antes de generar de nuevo el informe. No se deben instalar dependencias en la carpeta del proyecto salvo que se elija expresamente hacerlo.
+La prueba ejecuta el script principal, por lo que también vuelve a generar sus resultados y figuras. Los scripts usan rutas relativas al directorio de la práctica; los scripts de los ejercicios 4 y 5 contienen sus respectivos análisis. Tras cambios en datos o scripts, revisar las salidas antes de generar de nuevo el informe. No se deben instalar dependencias en la carpeta del proyecto salvo que se elija expresamente hacerlo.
 
 En un entorno aislado que no permita escribir en las cachés del usuario, se pueden usar directorios temporales escribibles, por ejemplo:
 
@@ -48,4 +48,10 @@ quarto render --to html
 
 ## Uso de IA
 
-ChatGPT puede utilizarse para discutir y revisar el contenido; Codex puede ayudar con archivos y ejecución. El estudiante debe verificar los resultados y conservar los prompts y respuestas académicos pertinentes en `ia/`, distinguiéndolos de las tareas exclusivamente técnicas. La resolución adicional existente en Google Docs debe conciliarse con el texto de este repositorio cuando se disponga de acceso autorizado.
+ChatGPT puede utilizarse para discutir y revisar el contenido; Codex puede ayudar con archivos y ejecución. El estudiante debe verificar los resultados y conservar los prompts y respuestas académicos pertinentes en `ia/`, distinguiéndolos de las tareas exclusivamente técnicas. El documento Quarto es la fuente principal; Google Docs queda fuera del flujo de trabajo. La entrega debe incluir el informe y el anexo independiente de IA, junto con las transcripciones pendientes que aporte el estudiante.
+
+## Entrega candidata
+
+El informe se genera a partir de Quarto. En `_output/practicas/practica_01/`, `practica_01_candidata.zip` reúne el PDF, el HTML autónomo, un anexo de IA en HTML y los seis registros originales en Markdown. Las referencias web son enlaces externos; los recursos de presentación y las fórmulas del informe HTML están incorporados. El profesorado debe recibir el anexo junto con el informe; antes de entregar, el estudiante debe revisar e incorporar las transcripciones de las consultas a ChatGPT identificadas como pendientes. Las rutas históricas dentro de diálogos conservados son informativas y pueden no estar disponibles.
+
+El segundo entorno comunicado emplea Ubuntu 26.04.1 LTS, R 4.5.2, Git 2.53.0, VS Code 1.147.0, Codex CLI 0.171.0, knitr 1.51, rmarkdown 2.30, MASS 7.3-65 y car 3.1-5. Se comprobaron Quarto 1.11.9, Pandoc 3.10 y TinyTeX con TeX Live 2026 (pdfTeX 1.40.29). Las pruebas del ejercicio 1 se ejecutaron en ambas versiones de R; ello no acredita la ejecución de las simulaciones posteriores en ambos equipos.

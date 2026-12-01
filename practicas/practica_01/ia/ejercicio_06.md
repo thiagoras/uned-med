@@ -210,3 +210,7 @@ Se compilaron correctamente HTML y PDF con `XDG_CACHE_HOME=/tmp/uned-quarto-cach
 ## Respuesta final de Codex
 
 Se completó el ejercicio 6 con el enunciado original, seis razones metodológicas, resultados potenciales, comparación de diseños y limitaciones. El ensayo aleatorizado se presenta como referencia condicionada a su viabilidad y calidad, distinguiendo asignación de tratamiento recibido. Las referencias externas son Hernán y Robins (2020) y el manual GRADE de CDC. El informe compiló en HTML y PDF; se verificaron el enunciado, las fórmulas, los hashes de los ejercicios 1–5 y `git diff --check`. La revisión académica del estudiante queda pendiente. No se realizaron commit ni push.
+
+## Nota de revisión académica y editorial global
+
+Las contribuciones de ChatGPT (GPT-6.2) son las comunicadas por el usuario en el prompt original; Codex implementó o redactó y validó según lo documentado arriba. Las transcripciones originales de las consultas a ChatGPT no están incluidas en este registro y quedan pendientes de incorporación. El estudiante proporcionó los requisitos y debe realizar la revisión académica y estadística; no se le atribuyen comprobaciones aún no documentadas. En la revisión global, Codex editó la presentación sin regenerar los resultados. Se conservan íntegros los mensajes registrados anteriormente.

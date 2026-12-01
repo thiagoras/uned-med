@@ -202,3 +202,7 @@ La figura corregida se inspeccionó visualmente. El informe se compiló correcta
 ## Respuesta final de Codex
 
 Ejercicio 3 implementado e integrado. El AUC fue 0,72 para las puntuaciones originales y las cuatro transformaciones; coincidieron las coordenadas ROC y se superó la prueba con empates. El informe compiló en HTML y PDF, la figura fue inspeccionada, los archivos de los ejercicios 1 y 2 conservaron sus hashes y `git diff --check` no detectó problemas. Queda pendiente la revisión académica del estudiante. No se realizaron commit ni push.
+
+## Nota de revisión académica y editorial global
+
+Las contribuciones de ChatGPT (GPT-6.2) son las comunicadas por el usuario en el prompt original; Codex implementó o redactó y validó según lo documentado arriba. Las transcripciones originales de las consultas a ChatGPT no están incluidas en este registro y quedan pendientes de incorporación. El estudiante proporcionó los requisitos y debe realizar la revisión académica y estadística; no se le atribuyen comprobaciones aún no documentadas. En la revisión global, Codex editó la presentación sin regenerar los resultados. Se conservan íntegros los mensajes registrados anteriormente.

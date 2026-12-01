@@ -1,12 +1,25 @@
 ---
 title: "Práctica 1"
-subtitle: "Modelado Estadístico de Datos · Universidad Nacional de Educación a Distancia (UNED) · Curso 2026-2027"
-author: "Thiago Alves"
+subtitle: "Modelado Estadístico de Datos"
+author: "Thiago Rodrigues Alves da Silva"
+bibliography: referencias.bib
+filters:
+  - figuras_pdf.lua
 ---
 
-# Entorno computacional y reproducibilidad
+Universidad Nacional de Educación a Distancia (UNED)
 
-Los análisis se desarrollan con R y se presentan con Quarto. Los scripts y los resultados obtenidos mediante ejecución real se conservan separados del informe. Las versiones del entorno y las instrucciones para reproducir el documento y los resultados figuran en la documentación del repositorio.
+Máster Universitario en Ciencia de Datos
+
+Curso académico 2026-2027
+
+Profesores: Emilio Letón Molina y Elisa M. Molanes-López
+
+# Entorno computacional y reproducibilidad {.unnumbered}
+
+Los resultados se conservaron por separado y se incorporan sin repetir las simulaciones durante la compilación con Quarto [@quarto] y R [@rcore]. En el entorno original se usaron Ubuntu 24.04.5 LTS, R 4.3.3, Git 2.43.0, VS Code 1.131.0, Quarto 1.11.9, Pandoc 3.10.0, TinyTeX 2026.12, knitr 1.45, rmarkdown 2.25, MASS 7.3-60.0.1 y car 3.1-2. En el segundo entorno se usaron Ubuntu 26.04.1 LTS, R 4.5.2, Git 2.53.0, VS Code 1.147.0, Codex CLI 0.171.0, knitr 1.51, rmarkdown 2.30, MASS 7.3-65 y car 3.1-5; se comprobaron Quarto 1.11.9, Pandoc 3.10 y TinyTeX con TeX Live 2026 (pdfTeX 1.40.29). Pandoc informa «3.10» sin precisar un tercer componente.
+
+Las pruebas del ejercicio 1 se ejecutaron en ambas versiones de R: se rechazaron 14 entradas inválidas y la diferencia máxima frente a los valores de referencia fue 0,0000004969 puntos porcentuales. Esto no implica que los experimentos posteriores se hayan ejecutado en ambos entornos.
 
 {{< include secciones/ejercicio_01.qmd >}}
 
@@ -20,10 +33,20 @@ Los análisis se desarrollan con R y se presentan con Quarto. Los scripts y los 
 
 {{< include secciones/ejercicio_06.qmd >}}
 
-# Referencias bibliográficas
+# Referencias bibliográficas {.unnumbered}
 
-# Anexos
+::: {#refs}
+:::
 
-## Documentación de utilización de inteligencia artificial
+# Anexos {.unnumbered}
 
-La documentación correspondiente a cada ejercicio se conserva en el directorio `ia/` de esta práctica. Para el ejercicio 1, véase [el registro de utilización de IA](ia/ejercicio_01.md).
+## Documentación de inteligencia artificial {.unnumbered}
+
+Se acompañan seis registros, uno por ejercicio, en el anexo independiente de documentación de IA. El anexo conserva las solicitudes y respuestas disponibles; las transcripciones originales de las consultas a ChatGPT que no figuran en ellos quedan pendientes de incorporación. El estudiante determinó los requisitos comunicados; no se le atribuye una revisión académica aún pendiente.
+
+1. Ejercicio 1: prevalencia e intervalos de confianza.
+2. Ejercicio 2: transformación de Fisher.
+3. Ejercicio 3: invarianza de la curva ROC.
+4. Ejercicio 4: selección del modelo y residuos.
+5. Ejercicio 5: multicolinealidad.
+6. Ejercicio 6: diseño e inferencia causal.

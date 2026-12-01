@@ -1,12 +1,8 @@
-# Ejercicio 6. Diseño de investigación e inferencia causal
+# Diseño de investigación e inferencia causal
 
 ## Enunciado
 
-(2 puntos) ¿Qué diseño presenta la mayor capacidad para establecer una relación causal?
-
-(Emplear 1 pág. aproximadamente para ello).
-
-Rúbrica: Se pide dar al menos 4 razones: hasta 0.50 puntos por cada una de ellas.
+¿Qué diseño presenta la mayor capacidad para establecer una relación causal?
 
 ## Diseño seleccionado
 
@@ -25,16 +21,16 @@ El esquema conceptual es: población de estudio $\rightarrow$ participantes eleg
 
 ## Fundamentación causal
 
-Sean $Y_i(1)$ y $Y_i(0)$ los resultados potenciales del individuo $i$ bajo asignación a intervención y control, respectivamente. El efecto causal medio es
+Sea $T$ el indicador de asignación aleatoria ($T=1$ para intervención y $T=0$ para control). Sean $Y_i(1)$ y $Y_i(0)$ los resultados potenciales del individuo $i$ bajo asignación a intervención y control, respectivamente. El efecto causal medio es
 
 $$
-ATE=E[Y(1)-Y(0)].
+\operatorname{ATE}=E[Y(1)-Y(0)].
 $$
 
 Solo se observa uno de los dos resultados potenciales por individuo. Con asignación aleatoria correctamente realizada, consistencia, ausencia de interferencia y observación adecuada de los resultados, la diferencia de medias de los grupos estima el efecto causal medio de la **asignación**:
 
 $$
-\widehat{ATE}=\overline{Y}_{T=1}-\overline{Y}_{T=0}.
+\widehat{\operatorname{ATE}}=\overline{Y}_{T=1}-\overline{Y}_{T=0}.
 $$
 
 Si hay incumplimiento, este efecto de asignar la intervención no es necesariamente el efecto de recibirla; estimar este último requiere supuestos y métodos adicionales.
@@ -45,8 +41,8 @@ Los estudios transversales observan exposición y resultado en un momento; los d
 
 Los ensayos pueden afrontar restricciones éticas, costes, dificultades operativas, incumplimiento y pérdidas de seguimiento. La validez causal en las condiciones estudiadas no garantiza generalización a otras poblaciones. Por ello, un ensayo aleatorizado bien ejecutado es la opción de referencia cuando resulta viable, no una garantía absoluta de causalidad.
 
-Como referencia externa, distinta del material docente de la UNED: Hernán, M. A. y Robins, J. M. (2020), *Causal Inference: What If*, Chapman & Hall/CRC, [recurso oficial](https://miguelhernan.org/whatifbook). Para la distinción entre ocultación de asignación y enmascaramiento, véase también [CDC, GRADE Handbook, capítulo 8](https://www.cdc.gov/acip-grade-handbook/hcp/chapter-8-domains-decreasing-certainty-in-the-evidence/index.html).
+Las referencias metodológicas utilizadas son externas al material docente de la UNED [@hernan2020; @cdc].
 
 ## Utilización de inteligencia artificial
 
-ChatGPT (GPT-6.2) propuso el diseño, la fundamentación, las limitaciones y las referencias; OpenAI Codex redactó, integró y validó el documento. El [registro de IA](ia/ejercicio_06.md) documenta la intervención. La revisión académica del estudiante queda pendiente.
+**Utilización de IA:** ChatGPT (GPT-6.2) propuso el diseño, la fundamentación y las referencias; Codex redactó e integró. Véase el anexo de IA, ejercicio 6.

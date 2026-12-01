@@ -717,3 +717,7 @@ Las pruebas existentes pasaron; la diferencia máxima respecto a las referencias
 ```
 
 Se ejecutó `Rscript ejercicio_01_test.R` desde el directorio de la práctica. El script regeneró los resultados y gráficos; todas las pruebas pasaron y la diferencia máxima con las referencias fue 0,0000004969 puntos porcentuales. La inspección visual del PNG confirmó las cuatro etiquetas completas. Se emitieron avisos `dconf` por el directorio de ejecución de solo lectura, sin impedir la ejecución.
+
+## Nota de revisión académica y editorial global
+
+El registro disponible identifica a Codex en la implementación y ejecución; no documenta una contribución concreta de ChatGPT para este ejercicio. No se inventa dicha contribución. El estudiante proporcionó los requisitos y debe realizar la revisión académica y estadística; no se le atribuyen comprobaciones aún no documentadas. En la revisión global, Codex editó la presentación sin regenerar los resultados. Se conservan íntegros los mensajes registrados anteriormente.

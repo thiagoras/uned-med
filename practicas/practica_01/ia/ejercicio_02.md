@@ -223,3 +223,7 @@ Se generaron el script, CSV, TXT, gráficos PNG y PDF, interpretación y registr
 ### Respuesta y validación
 
 Se incorporó la conclusión propuesta en la sección del ejercicio, conservando una frase sobre el error de Monte Carlo y el carácter no exacto de la igualdad. Se recompiló el informe en HTML y PDF sin ejecutar nuevamente la simulación. La revisión académica por el estudiante permanece pendiente.
+
+## Nota de revisión académica y editorial global
+
+Las contribuciones de ChatGPT (GPT-6.2) son las comunicadas por el usuario en el prompt original; Codex implementó o redactó y validó según lo documentado arriba. Las transcripciones originales de las consultas a ChatGPT no están incluidas en este registro y quedan pendientes de incorporación. El estudiante proporcionó los requisitos y debe realizar la revisión académica y estadística; no se le atribuyen comprobaciones aún no documentadas. En la revisión global, Codex editó la presentación sin regenerar los resultados. Se conservan íntegros los mensajes registrados anteriormente.

@@ -1,10 +1,10 @@
-# Ejercicio 3. Invarianza de la curva ROC
+# Invarianza de la curva ROC
 
 ## Enunciado y resolución
 
 La curva ROC es invariante ante cualquier transformación monótona estrictamente creciente. ¿Verdadero o falso? Justificar la respuesta.
 
-**Respuesta: a) Verdadero.** La curva ROC representa la tasa de verdaderos positivos frente a la tasa de falsos positivos al variar el umbral. Si $S$ es la puntuación, $Y$ la clase verdadera y $t$ el umbral, entonces
+**Respuesta: a) Verdadero.** La curva característica operativa del receptor (ROC) representa la tasa de verdaderos positivos frente a la tasa de falsos positivos al variar el umbral. Si $S$ es la puntuación, $Y$ la clase verdadera y $t$ el umbral, entonces
 
 $$
 \operatorname{TPR}(t)=P(S\geq t\mid Y=1),\qquad
@@ -14,17 +14,18 @@ $$
 Para una función estrictamente creciente $g$ se cumple $S\geq t\iff g(S)\geq g(t)$. En consecuencia, para los umbrales correspondientes,
 
 $$
-P(S\geq t\mid Y=1)=P(g(S)\geq g(t)\mid Y=1),
-\qquad
-P(S\geq t\mid Y=0)=P(g(S)\geq g(t)\mid Y=0).
+\begin{aligned}
+P(S\geq t\mid Y=1)&=P(g(S)\geq g(t)\mid Y=1),\\
+P(S\geq t\mid Y=0)&=P(g(S)\geq g(t)\mid Y=0).
+\end{aligned}
 $$
 
-La transformación conserva el orden y los empates; por tanto, la curva ROC y su área (AUC) permanecen invariantes. Esta propiedad es exacta, a diferencia de la estabilización aproximada de la varianza del ejercicio anterior.
+La transformación conserva el orden y los empates; por tanto, la curva ROC y su área bajo la curva (AUC) [@hanley1982] permanecen invariantes. Esta propiedad es exacta, a diferencia de la estabilización aproximada de la varianza del ejercicio anterior.
 
 ## Ejemplo computacional
 
-En un conjunto hipotético determinista de diez observaciones se compararon las puntuaciones originales con sus transformaciones cuadrática, exponencial, logarítmica y logística; la cuadrática es estrictamente creciente en el dominio positivo considerado. Las coordenadas ROC coinciden y el AUC calculado mediante trapecios es **0,72** para todas ellas. También se comprobó un caso adicional con empates. La @fig-roc ilustra las clasificaciones idénticas para $t=0,5$ y $g(t)=0,25$, así como la superposición de las curvas.
+En un conjunto hipotético determinista de diez observaciones se compararon las puntuaciones originales con sus transformaciones cuadrática, exponencial, logarítmica y logística; la cuadrática es estrictamente creciente en el dominio positivo considerado. Las coordenadas ROC coinciden y el AUC calculado mediante trapecios es **0,72** para todas ellas. También se comprobó un caso adicional con empates. La @fig-roc ilustra las clasificaciones idénticas para $t=0{,}5$ y $g(t)=0{,}25$, así como la superposición de las curvas.
 
 ![Conservación del orden e invariancia de las curvas ROC.](resultados/ejercicio_03.png){#fig-roc}
 
-La fundamentación, el diseño y la figura se propusieron con ChatGPT (GPT-6.2); OpenAI Codex realizó la implementación, ejecución e integración. El [registro de IA](ia/ejercicio_03.md) documenta la intervención.
+**Utilización de IA:** ChatGPT (GPT-6.2) propuso la fundamentación, el diseño y la figura; Codex implementó, ejecutó e integró. Véase el anexo de IA, ejercicio 3.

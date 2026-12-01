@@ -1,4 +1,8 @@
-# Ejercicio 5. Multicolinealidad e interpretación
+# Multicolinealidad e interpretación
+
+## Enunciado
+
+Se pide proporcionar un código en R que ilustre que la multicolinealidad afecta a la interpretabilidad de los coeficientes en la regresión lineal.
 
 ## Objetivo y fundamento
 
@@ -6,26 +10,36 @@ En $Y_i=\beta_0+\beta_1X_{1i}+\beta_2X_{2i}+\varepsilon_i$, bajo los supuestos c
 
 $$
 \operatorname{Var}(\widehat{\boldsymbol\beta}\mid X)=\sigma^2(X^\top X)^{-1},\qquad
-VIF_j=\frac{1}{1-R_j^2}.
+\operatorname{VIF}_j=\frac{1}{1-R_j^2}.
 $$
 
-Aquí $R_j^2$ procede de regresar $X_j$ sobre las restantes variables explicativas. La dependencia lineal intensa aproxima $X^\top X$ a la singularidad e incrementa la incertidumbre de los coeficientes individuales, sin implicar necesariamente sesgo de mínimos cuadrados. Para dos predictores con correlación poblacional $\rho$, $1/(1-\rho^2)$ es una referencia teórica; el VIF de cada muestra usa su correlación observada.
+El factor de inflación de la varianza (VIF) mide el aumento relativo de varianza debido a la dependencia lineal [@car]. Aquí $R_j^2$ procede de regresar $X_j$ sobre las restantes variables explicativas. La dependencia lineal intensa aproxima $X^\top X$ a la singularidad e incrementa la incertidumbre de los coeficientes individuales, sin implicar necesariamente sesgo de mínimos cuadrados. Para dos predictores con correlación poblacional $\rho$, $1/(1-\rho^2)$ es una referencia teórica; el VIF de cada muestra usa su correlación observada.
 
 ## Diseño y código esencial
 
 Con semilla 42 se simularon 1.000 muestras de tamaño 200 para cada $\rho\in\{0;\,0{,}5;\,0{,}9;\,0{,}99;\,0{,}999\}$; se usaron $\beta_0=10$, $\beta_1=\beta_2=3$ y errores normales independientes de desviación 2. Cada repetición genera una muestra de prueba independiente de igual tamaño. El siguiente extracto procede del script ejecutado; el informe utiliza resultados guardados y no repite la simulación.
 
-```{r}
-#| echo: false
-#| output: asis
-lineas05 <- readLines("ejercicio_05.R", encoding = "UTF-8")
-inicio05 <- grep("^# Inicio del núcleo de simulación\\.$", lineas05)
-fin05 <- grep("^# Fin del núcleo de simulación\\.$", lineas05)
-stopifnot(length(inicio05) == 1, length(fin05) == 1)
-cat("```{.r}\n", paste(lineas05[(inicio05 + 1):(fin05 - 1)], collapse = "\n"), "\n```\n", sep = "")
+El extracto es parcial; el script completo se conserva por separado. Cada llamada realiza nuevas extracciones normales para cada muestra.
+
+```{.r}
+generar_datos <- function(n, rho) {
+  x1 <- rnorm(n)
+  x2 <- rho * x1 + sqrt(1 - rho^2) * rnorm(n)
+  error <- rnorm(n, mean = 0, sd = 2)
+  y <- 10 + 3 * x1 + 3 * x2 + error
+  data.frame(x1, x2, y)
+}
+entrenamiento <- generar_datos(n, rho)
+prueba <- generar_datos(n, rho)
+modelo <- lm(y ~ x1 + x2, data = entrenamiento)
+vif <- car::vif(modelo)
+rmse_prueba <- sqrt(mean((prueba$y -
+  predict(modelo, newdata = prueba))^2))
 ```
 
 ## Resultados e interpretación
+
+DE significa desviación estándar empírica y RMSE es la raíz del error cuadrático medio.
 
 ```{r}
 #| label: tbl-multicolinealidad
@@ -34,12 +48,13 @@ cat("```{.r}\n", paste(lineas05[(inicio05 + 1):(fin05 - 1)], collapse = "\n"), "
 d05 <- read.csv("resultados/ejercicio_05.csv")
 t05 <- d05[, c("rho", "vif_teorico", "vif_mediano", "b1_sd", "b2_sd", "suma_sd", "rmse_prueba_medio")]
 names(t05) <- c("Rho", "VIF teórico", "VIF mediano", "DE X1", "DE X2", "DE suma", "RMSE prueba")
-knitr::kable(t05, digits = c(3, 2, 2, 3, 3, 3, 3))
+for (j in seq_along(t05)) t05[[j]] <- formatC(t05[[j]], format = "f", digits = c(3, 2, 2, 3, 3, 3, 3)[j], decimal.mark = ",")
+knitr::kable(t05, row.names = FALSE)
 ```
 
-![Multicolinealidad y predicción independiente. Los diagramas de caja omiten los puntos individuales extremos para facilitar la comparación.](resultados/ejercicio_05.png){#fig-multicolinealidad}
+![Multicolinealidad y predicción independiente. El eje horizontal del panel A representa escenarios discretos; los diagramas de caja omiten los puntos individuales extremos para facilitar la comparación.](resultados/ejercicio_05.png){#fig-multicolinealidad width="90%" fig-pos="H"}
 
-En la @tbl-multicolinealidad y la @fig-multicolinealidad, el VIF y la variabilidad empírica de los coeficientes aumentan con la correlación. Para $\rho=0,999$, X1 y X2 tuvieron signo negativo en el 17,5 % y el 16,8 % de los ajustes, respectivamente; sus errores estándar medios fueron 3,182 y 3,182, frente a desviaciones entre repeticiones de 3,166 y 3,167. Son medidas distintas de incertidumbre. Las medias de la suma oscilaron entre 5,996 y 6,010 y su desviación entre 0,141 y 0,201: su estabilidad corresponde a este diseño con correlaciones positivas y coeficientes iguales.
+En la @tbl-multicolinealidad y la @fig-multicolinealidad, el VIF y la variabilidad empírica de los coeficientes aumentan con la correlación. Para $\rho=0{,}999$, los coeficientes estimados de X1 y X2 tuvieron signo negativo en el 17,5 % y el 16,8 % de los ajustes, respectivamente; sus errores estándar medios fueron 3,182 y 3,182, frente a desviaciones entre repeticiones de 3,166 y 3,167. Son medidas distintas de incertidumbre. Las medias de la suma oscilaron entre 5,996 y 6,010 y su desviación entre 0,141 y 0,201: su estabilidad corresponde a este diseño con correlaciones positivas y coeficientes iguales.
 
 El RMSE medio de prueba se mantuvo entre 2,010 y 2,018, aunque la predicción futura podría deteriorarse si cambia la distribución o la relación entre predictores. El $R^2$ medio aumentó de 0,819 a 0,901; al cambiar también la varianza de la respuesta, esa diferencia no puede atribuirse exclusivamente a la multicolinealidad. Los resultados están sujetos a error de Monte Carlo.
 
@@ -47,4 +62,4 @@ La colinealidad elevada dificulta separar los efectos; la perfecta impide identi
 
 ## Utilización de inteligencia artificial
 
-ChatGPT (GPT-6.2) propuso la fundamentación y el diseño; OpenAI Codex realizó la implementación, ejecución, figura e integración. El [registro de IA](ia/ejercicio_05.md) documenta la intervención y la revisión académica del estudiante permanece pendiente.
+**Utilización de IA:** ChatGPT (GPT-6.2) propuso la fundamentación y el diseño; Codex implementó, ejecutó y elaboró la figura. Véase el anexo de IA, ejercicio 5.

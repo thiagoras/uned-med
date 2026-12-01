@@ -7,7 +7,9 @@ project:
 format:
   html:
     lang: es
-    toc: true
+    toc: false
+    embed-resources: true
+    html-math-method: mathml
     number-sections: true
   pdf:
     # Babel carga su definición española incorporada sin necesitar spanish.ldf.
