@@ -1,0 +1,62 @@
+Ejemplo determinista; regla trapezoidal.
+Orden, coordenadas y AUC coinciden para las cinco puntuaciones.
+Caso adicional con empates entre clases: comprobaciones superadas.
+Clasificaciones para t = 0,5 y g(t) = 0,25: idénticas.
+AUC = 0.7200
+
+ transformacion     umbral FPR TPR  AUC
+       Original        Inf 0.0 0.0 0.72
+       Original  0.9000000 0.0 0.2 0.72
+       Original  0.8500000 0.2 0.2 0.72
+       Original  0.8000000 0.2 0.4 0.72
+       Original  0.7000000 0.2 0.6 0.72
+       Original  0.6500000 0.4 0.6 0.72
+       Original  0.6000000 0.4 0.8 0.72
+       Original  0.4500000 0.6 0.8 0.72
+       Original  0.4000000 0.6 1.0 0.72
+       Original  0.3000000 0.8 1.0 0.72
+       Original  0.1000000 1.0 1.0 0.72
+     Cuadrática        Inf 0.0 0.0 0.72
+     Cuadrática  0.8100000 0.0 0.2 0.72
+     Cuadrática  0.7225000 0.2 0.2 0.72
+     Cuadrática  0.6400000 0.2 0.4 0.72
+     Cuadrática  0.4900000 0.2 0.6 0.72
+     Cuadrática  0.4225000 0.4 0.6 0.72
+     Cuadrática  0.3600000 0.4 0.8 0.72
+     Cuadrática  0.2025000 0.6 0.8 0.72
+     Cuadrática  0.1600000 0.6 1.0 0.72
+     Cuadrática  0.0900000 0.8 1.0 0.72
+     Cuadrática  0.0100000 1.0 1.0 0.72
+    Exponencial        Inf 0.0 0.0 0.72
+    Exponencial  2.4596031 0.0 0.2 0.72
+    Exponencial  2.3396469 0.2 0.2 0.72
+    Exponencial  2.2255409 0.2 0.4 0.72
+    Exponencial  2.0137527 0.2 0.6 0.72
+    Exponencial  1.9155408 0.4 0.6 0.72
+    Exponencial  1.8221188 0.4 0.8 0.72
+    Exponencial  1.5683122 0.6 0.8 0.72
+    Exponencial  1.4918247 0.6 1.0 0.72
+    Exponencial  1.3498588 0.8 1.0 0.72
+    Exponencial  1.1051709 1.0 1.0 0.72
+    Logarítmica        Inf 0.0 0.0 0.72
+    Logarítmica -0.1053605 0.0 0.2 0.72
+    Logarítmica -0.1625189 0.2 0.2 0.72
+    Logarítmica -0.2231436 0.2 0.4 0.72
+    Logarítmica -0.3566749 0.2 0.6 0.72
+    Logarítmica -0.4307829 0.4 0.6 0.72
+    Logarítmica -0.5108256 0.4 0.8 0.72
+    Logarítmica -0.7985077 0.6 0.8 0.72
+    Logarítmica -0.9162907 0.6 1.0 0.72
+    Logarítmica -1.2039728 0.8 1.0 0.72
+    Logarítmica -2.3025851 1.0 1.0 0.72
+      Logística        Inf 0.0 0.0 0.72
+      Logística  0.7109495 0.0 0.2 0.72
+      Logística  0.7005671 0.2 0.2 0.72
+      Logística  0.6899745 0.2 0.4 0.72
+      Logística  0.6681878 0.2 0.6 0.72
+      Logística  0.6570105 0.4 0.6 0.72
+      Logística  0.6456563 0.4 0.8 0.72
+      Logística  0.6106392 0.6 0.8 0.72
+      Logística  0.5986877 0.6 1.0 0.72
+      Logística  0.5744425 0.8 1.0 0.72
+      Logística  0.5249792 1.0 1.0 0.72

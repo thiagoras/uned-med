@@ -1,3 +1,59 @@
-# Ejercicio 4
+# Ejercicio 4. Selección del modelo y análisis de residuos
 
-## Resolución
+## Estrategia de selección
+
+Se ajustó el modelo inicial `bwt ~ age + lwt + smoke + ptl + ht + ui` sobre los 189 registros de `birthwt`, sin valores ausentes. El peso al nacer (`bwt`) se mide en gramos; la edad materna en años y `lwt` en libras. `ptl` es el número de partos prematuros previos; `smoke`, `ht` y `ui` son indicadores de tabaquismo durante el embarazo, antecedentes de hipertensión e irritabilidad uterina, respectivamente (0: ausencia; 1: presencia). No se empleó `low`, derivada de `bwt`.
+
+Como el enunciado proporciona un modelo completo, se aplicó eliminación hacia atrás con AIC, $\operatorname{AIC}=2k-2\ln(\widehat L)$, donde $k$ cuenta los parámetros de la verosimilitud. Se eliminaron, por orden, `age` y `ptl`; el recorrido completo se conserva en los resultados. Este procedimiento optimiza AIC entre los modelos examinados, sin garantizar el verdadero modelo poblacional.
+
+## Comparación de modelos
+
+Ambos ajustes usan exactamente las mismas observaciones. El número de parámetros de AIC incluye la varianza residual. El AIC es el criterio principal; las demás medidas son complementarias.
+
+```{r}
+#| label: tbl-modelos-04
+#| tbl-cap: "Comparación de modelos ajustados a las mismas observaciones"
+#| echo: false
+d <- read.csv("resultados/ejercicio_04_modelos.csv")
+t <- d[, c("modelo", "parametros_aic", "AIC", "BIC", "R2", "R2_ajustado", "error_residual")]
+names(t) <- c("Modelo", "Parámetros", "AIC", "BIC", "R²", "R² ajustado", "Error residual (g)")
+knitr::kable(t, digits = c(0, 0, 2, 2, 3, 3, 1))
+```
+
+El contraste F entre modelos anidados da $F(2,182)=0,303$, $p=0,739$; se interpreta como complemento, sujeto a la selección efectuada con los mismos datos. El modelo completo presenta $F(6,182)=6,515$ y $p<0,001$.
+
+## Modelo final e interpretación
+
+$$
+\widehat{bwt}=2577,10+4,51\,lwt-242,11\,smoke-649,10\,ht-549,88\,ui.
+$$
+
+```{r}
+#| label: tbl-coef-04
+#| tbl-cap: "Coeficientes del modelo final e intervalos de confianza convencionales del 95 %"
+#| echo: false
+c <- read.csv("resultados/ejercicio_04_coeficientes.csv")
+c <- c[c$modelo == "Final", c("termino", "estimacion", "error_estandar", "t", "p", "ic_inferior", "ic_superior")]
+names(c) <- c("Término", "Estimación", "Error estándar", "t", "p", "IC inferior", "IC superior")
+knitr::kable(c, digits = c(0, 2, 2, 2, 4, 2, 2))
+```
+
+A igualdad de las otras variables, cada libra adicional de peso materno se asocia con 4,51 g más de peso al nacer; fumar, tener antecedentes de hipertensión y presentar irritabilidad uterina se asocian, respectivamente, con 242,11, 649,10 y 549,88 g menos frente a su ausencia. La @tbl-coef-04 recoge la incertidumbre. El intercepto representa una madre de peso cero sin dichos indicadores y es una extrapolación sin interpretación práctica. Son asociaciones, no efectos causales; los intervalos y valores p convencionales no incorporan automáticamente la incertidumbre de selección.
+
+## Diagnóstico gráfico y numérico
+
+![Diagnóstico del modelo final. Los números identifican las filas originales de birthwt; las curvas discontinuas corresponden a distancias de Cook de 4/n, 0,5 y 1, cuando son visibles.](resultados/ejercicio_04.png){#fig-residuos-04}
+
+En la @fig-residuos-04 el suavizado de residuos oscila moderadamente alrededor de cero; el Q-Q sigue aproximadamente la recta con desviaciones en las colas. La dispersión suavizada disminuye hacia los valores ajustados mayores, donde hay menos observaciones. Shapiro–Wilk arroja $W=0,9955$, $p=0,8452$ y el contraste NCV $\chi^2(1)=1,333$, $p=0,248$; estos resultados no demuestran normalidad ni homocedasticidad. Los VIF están entre 1,006 y 1,080, sin indicios de colinealidad lineal importante.
+
+Ningún residuo studentizado supera 3 en valor absoluto. Con $k=5$ y $n=189$, se usaron como referencias exploratorias leverage $>2k/n=0,0529$ y Cook $>4/n=0,0212$; los identificadores y valores se conservan en los resultados. La observación 11 tiene el mayor Cook (0,1027). Al excluirla, sin reseleccionar, el coeficiente de `ht` pasa de −649,10 a −529,53 g; el ajuste original se conserva, pues el umbral no justifica por sí solo eliminarla.
+
+## Conclusión y limitaciones
+
+El modelo seleccionado reduce el AIC, pero explica una proporción limitada de la variabilidad ($R^2$ ajustado 0,156). La independencia de los errores depende del diseño y no queda demostrada por estos datos; no se aplica Durbin–Watson a una ordenación arbitraria. Los diagnósticos y la sensibilidad aconsejan interpretar los coeficientes con cautela.
+
+Las referencias externas, distintas del material docente de la UNED, son la documentación de [MASS: birthwt](https://search.r-project.org/CRAN/refmans/MASS/html/birthwt.html) y [stepAIC](https://search.r-project.org/CRAN/refmans/MASS/html/stepAIC.html), de R para [lm](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html), [diagnóstico](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/plot.lm.html) y [Shapiro–Wilk](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/shapiro.test.html), y de car para [ncvTest](https://search.r-project.org/CRAN/refmans/car/help/ncvTest.html) y [vif](https://search.r-project.org/CRAN/refmans/car/help/vif.html).
+
+## Utilización de inteligencia artificial
+
+ChatGPT (GPT-6.2) propuso la metodología, fundamentación y criterios de diagnóstico; OpenAI Codex implementó, ejecutó e integró el análisis. El [registro de IA](ia/ejercicio_04.md) conserva la documentación; la revisión académica y estadística del estudiante queda pendiente.

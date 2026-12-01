@@ -1,0 +1,249 @@
+DOCUMENTACIÓN: help('birthwt', package='MASS'); edad en años, lwt en libras, bwt en gramos; ptl número de partos prematuros anteriores.
+smoke, ht y ui: indicadores 0 = ausencia, 1 = presencia.
+
+EXPLORACIÓN
+[1] 189  10
+      low       age       lwt      race     smoke       ptl        ht        ui 
+"integer" "integer" "integer" "integer" "integer" "integer" "integer" "integer" 
+      ftv       bwt 
+"integer" "integer" 
+  low   age   lwt  race smoke   ptl    ht    ui   ftv   bwt 
+    0     0     0     0     0     0     0     0     0     0 
+      bwt            age             lwt            smoke       
+ Min.   : 709   Min.   :14.00   Min.   : 80.0   Min.   :0.0000  
+ 1st Qu.:2414   1st Qu.:19.00   1st Qu.:110.0   1st Qu.:0.0000  
+ Median :2977   Median :23.00   Median :121.0   Median :0.0000  
+ Mean   :2945   Mean   :23.24   Mean   :129.8   Mean   :0.3915  
+ 3rd Qu.:3487   3rd Qu.:26.00   3rd Qu.:140.0   3rd Qu.:1.0000  
+ Max.   :4990   Max.   :45.00   Max.   :250.0   Max.   :1.0000  
+      ptl               ht                ui        
+ Min.   :0.0000   Min.   :0.00000   Min.   :0.0000  
+ 1st Qu.:0.0000   1st Qu.:0.00000   1st Qu.:0.0000  
+ Median :0.0000   Median :0.00000   Median :0.0000  
+ Mean   :0.1958   Mean   :0.06349   Mean   :0.1481  
+ 3rd Qu.:0.0000   3rd Qu.:0.00000   3rd Qu.:0.0000  
+ Max.   :3.0000   Max.   :1.00000   Max.   :1.0000  
+$smoke
+
+  0   1 
+115  74 
+
+$ht
+
+  0   1 
+177  12 
+
+$ui
+
+  0   1 
+161  28 
+
+
+RECORRIDO stepAIC (extractAIC puede diferir de AIC por una constante)
+Start:  AIC=2467.99
+bwt ~ age + lwt + smoke + ptl + ht + ui
+
+        Df Sum of Sq      RSS    AIC
+- age    1     98286 82391807 2466.2
+- ptl    1    206657 82500178 2466.5
+<none>               82293521 2468.0
+- smoke  1   2257167 84550688 2471.1
+- lwt    1   2783045 85076566 2472.3
+- ht     1   4273665 86567186 2475.6
+- ui     1   6089392 88382912 2479.5
+
+Step:  AIC=2466.21
+bwt ~ lwt + smoke + ptl + ht + ui
+
+        Df Sum of Sq      RSS    AIC
+- ptl    1    175821 82567628 2464.6
+<none>               82391807 2466.2
+- smoke  1   2314920 84706727 2469.4
+- lwt    1   3103917 85495724 2471.2
+- ht     1   4383189 86774996 2474.0
+- ui     1   6244871 88636678 2478.0
+
+Step:  AIC=2464.62
+bwt ~ lwt + smoke + ht + ui
+
+        Df Sum of Sq      RSS    AIC
+<none>               82567628 2464.6
+- smoke  1   2623742 85191369 2468.5
+- lwt    1   3306358 85873986 2470.0
+- ht     1   4441221 87008848 2472.5
+- ui     1   6979875 89547503 2477.9
+
+
+MODELO COMPLETO
+
+Call:
+lm(formula = bwt ~ age + lwt + smoke + ptl + ht + ui, data = birthwt)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-1680.7  -463.7    -8.1   456.8  1755.9 
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept) 2513.121    292.364   8.596 3.71e-15 ***
+age            4.437      9.518   0.466 0.641609    
+lwt            4.239      1.708   2.481 0.014012 *  
+smoke       -228.411    102.231  -2.234 0.026683 *  
+ptl          -71.100    105.170  -0.676 0.499868    
+ht          -638.527    207.695  -3.074 0.002434 ** 
+ui          -526.397    143.441  -3.670 0.000319 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 672.4 on 182 degrees of freedom
+Multiple R-squared:  0.1768,	Adjusted R-squared:  0.1497 
+F-statistic: 6.515 on 6 and 182 DF,  p-value: 3.023e-06
+
+                    2.5 %      97.5 %
+(Intercept)  1936.2629236 3089.979932
+age           -14.3415379   23.216228
+lwt             0.8676186    7.609479
+smoke        -430.1213887  -26.700814
+ptl          -278.6082640  136.408671
+ht          -1048.3275144 -228.727342
+ui           -809.4185924 -243.375742
+
+MODELO FINAL
+
+Call:
+lm(formula = bwt ~ lwt + smoke + ht + ui, data = birthwt)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-1665.02  -452.62    11.16   473.64  1858.65 
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept) 2577.096    226.794  11.363  < 2e-16 ***
+lwt            4.506      1.660   2.714 0.007270 ** 
+smoke       -242.113    100.127  -2.418 0.016579 *  
+ht          -649.098    206.327  -3.146 0.001931 ** 
+ui          -549.878    139.424  -3.944 0.000114 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 669.9 on 184 degrees of freedom
+Multiple R-squared:  0.1741,	Adjusted R-squared:  0.1561 
+F-statistic: 9.695 on 4 and 184 DF,  p-value: 3.886e-07
+
+                   2.5 %      97.5 %
+(Intercept)  2129.644464 3024.547482
+lwt             1.230924    7.781343
+smoke        -439.658370  -44.567273
+ht          -1056.168524 -242.028130
+ui           -824.954525 -274.802340
+
+COMPARACIÓN
+         modelo   n coeficientes parametros_aic      AIC      BIC        R2
+value  Completo 189            7              8 3006.345 3032.279 0.1768150
+value1    Final 189            5              6 3002.974 3022.424 0.1740731
+       R2_ajustado error_residual F_global gl_F_numerador gl_F_denominador
+value    0.1496770       672.4301 6.515411              6              182
+value1   0.1561182       669.8784 9.695002              4              184
+         p_F_global
+value  3.022805e-06
+value1 3.885555e-07
+Analysis of Variance Table
+
+Model 1: bwt ~ lwt + smoke + ht + ui
+Model 2: bwt ~ age + lwt + smoke + ptl + ht + ui
+  Res.Df      RSS Df Sum of Sq      F Pr(>F)
+1    184 82567628                           
+2    182 82293521  2    274107 0.3031 0.7389
+
+DIAGNÓSTICOS
+
+	Shapiro-Wilk normality test
+
+data:  residuals(modelo_final)
+W = 0.99548, p-value = 0.8452
+
+Non-constant Variance Score Test 
+Variance formula: ~ fitted.values 
+Chisquare = 1.332574, Df = 1, p = 0.24835
+     lwt    smoke       ht       ui 
+1.079626 1.005964 1.066133 1.033256 
+
+REFERENCIAS: |rstudent| > 3; leverage > 0.052910; Cook > 0.021164; n = 189; k = 5.
+  id residuo_studentizado   leverage         cook atipico alto_leverage
+  85           -0.4995041 0.06429411 0.0034428253   FALSE          TRUE
+  98            0.6245717 0.11198757 0.0098715933   FALSE          TRUE
+ 126           -0.4595036 0.06172332 0.0027899219   FALSE          TRUE
+ 138            0.9912627 0.09631993 0.0209483602   FALSE          TRUE
+ 155            0.7444141 0.05539776 0.0065156243   FALSE          TRUE
+ 159           -0.2497134 0.10658201 0.0014954148   FALSE          TRUE
+ 168           -0.3195302 0.06931522 0.0015282850   FALSE          TRUE
+ 187            1.4183049 0.12918644 0.0593580803   FALSE          TRUE
+ 188            2.1977018 0.04517662 0.0447724987   FALSE         FALSE
+ 197            1.9631833 0.09571505 0.0803418498   FALSE          TRUE
+ 202            1.2431051 0.12898026 0.0456305590   FALSE          TRUE
+ 210            2.0877866 0.04056987 0.0362022957   FALSE         FALSE
+   4           -2.5011531 0.04215936 0.0535401997   FALSE         FALSE
+  10           -2.4601460 0.04116322 0.0505769050   FALSE         FALSE
+  11           -2.2119479 0.09679961 0.1027015889   FALSE          TRUE
+  13           -1.6986522 0.10479932 0.0668728001   FALSE          TRUE
+  19           -1.2451205 0.09152619 0.0311450289   FALSE          TRUE
+  20           -1.0013699 0.09141321 0.0201769309   FALSE          TRUE
+  28           -1.5631804 0.08003895 0.0421877456   FALSE          TRUE
+  75           -0.2804726 0.08733134 0.0015130314   FALSE          TRUE
+  83           -0.1136552 0.08888249 0.0002533882   FALSE          TRUE
+  84            0.3496131 0.09509576 0.0025813129   FALSE          TRUE
+ cook_alto
+     FALSE
+     FALSE
+     FALSE
+     FALSE
+     FALSE
+     FALSE
+     FALSE
+      TRUE
+      TRUE
+      TRUE
+      TRUE
+      TRUE
+      TRUE
+      TRUE
+      TRUE
+      TRUE
+      TRUE
+     FALSE
+      TRUE
+     FALSE
+     FALSE
+     FALSE
+
+SENSIBILIDAD: sin la observación 11, mayor distancia de Cook; sin reseleccionar variables.
+               original sin_observacion  diferencia
+(Intercept) 2577.095973     2531.269310 -45.8266634
+lwt            4.506134        4.799238   0.2931049
+smoke       -242.112821     -221.318041  20.7947808
+ht          -649.098327     -529.526654 119.5716726
+ui          -549.878433     -548.481287   1.3971462
+
+Call:
+lm(formula = bwt ~ lwt + smoke + ht + ui, data = birthwt, subset = rownames(birthwt) != 
+    id_max)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-1663.16  -448.79     5.79   473.11  1868.42 
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept) 2531.269    225.387  11.231  < 2e-16 ***
+lwt            4.799      1.648   2.912 0.004039 ** 
+smoke       -221.318     99.530  -2.224 0.027396 *  
+ht          -529.527    211.213  -2.507 0.013044 *  
+ui          -548.481    137.974  -3.975 0.000101 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 662.9 on 183 degrees of freedom
+Multiple R-squared:  0.1682,	Adjusted R-squared:   0.15 
+F-statistic:  9.25 on 4 and 183 DF,  p-value: 7.886e-07
+
