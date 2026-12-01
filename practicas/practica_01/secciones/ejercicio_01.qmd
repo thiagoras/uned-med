@@ -1,0 +1,52 @@
+# Ejercicio 1. Intervalo de confianza para una prevalencia
+
+## Resolución
+
+Para una muestra aleatoria de $n$ individuos independientes con probabilidad constante $p$ de presentar el evento, se supone $X \sim \operatorname{Binomial}(n,p)$. La prevalencia observada estima la prevalencia poblacional:
+
+$$
+\hat p = \frac{x}{n}.
+$$ {#eq-prevalencia}
+
+El intervalo de Clopper-Pearson se calcula a partir de la distribución binomial. El intervalo de Wald se obtiene mediante:
+
+$$
+\hat p \pm z_{1-\alpha/2}\sqrt{\frac{\hat p(1-\hat p)}{n}}.
+$$ {#eq-wald}
+
+La @eq-prevalencia y la @eq-wald se implementan mediante el siguiente extracto literal de `ejercicio_01.R`; la función completa también valida las entradas. Los resultados se conservan por separado y no se recalculan al generar este documento.
+
+```{r}
+#| echo: false
+#| output: asis
+lineas <- readLines("ejercicio_01.R", encoding = "UTF-8")
+inicio <- grep("^  prevalencia <- x / n$", lineas)
+fin <- grep("             wald_amplitud = 2 * margen)", lineas, fixed = TRUE)
+stopifnot(length(inicio) == 1, length(fin) == 1, inicio < fin)
+cat("```{.r}\n", paste(lineas[inicio:fin], collapse = "\n"), "\n```\n", sep = "")
+```
+
+La @tbl-intervalos presenta los cuatro primeros escenarios hipotéticos. Las cifras se expresan en porcentajes; los cálculos originales usan proporciones.
+
+```{r}
+#| label: tbl-intervalos
+#| tbl-cap: "Prevalencias e intervalos de confianza del 95 % en cuatro escenarios hipotéticos"
+#| echo: false
+datos <- read.csv("resultados/ejercicio_01.csv")
+tabla <- datos[1:4, c("x", "prevalencia", "cp_inferior", "cp_superior", "wald_inferior", "wald_superior")]
+names(tabla) <- c("Casos", "Prevalencia", "CP inferior", "CP superior", "Wald inferior", "Wald superior")
+knitr::kable(tabla, digits = 6)
+```
+
+La @fig-intervalos compara gráficamente los intervalos, incluida la extensión negativa de Wald para un caso.
+
+![Intervalos de Clopper-Pearson y Wald para cuatro escenarios hipotéticos.](resultados/ejercicio_01.png){#fig-intervalos}
+
+```{r}
+#| echo: false
+#| output: asis
+interpretacion <- readLines("resultados/ejercicio_01_interpretacion.md", encoding = "UTF-8")
+cat(paste(interpretacion[-1], collapse = "\n"))
+```
+
+En esta resolución se utilizó OpenAI Codex. La identificación comunicada para el modelo y el diálogo se conservan en el registro de IA del ejercicio.

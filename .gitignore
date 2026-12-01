@@ -16,3 +16,43 @@ renv/staging/
 # Sistema
 .DS_Store
 *~
+# Salidas del informe y cachés de Quarto/knitr
+/_output/
+.quarto/
+**/.quarto/
+*_cache/
+*_files/
+*_freeze/
+_freeze/
+
+# Archivos auxiliares de LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.nav
+*.snm
+*.vrb
+*.knit.md
+*.utf8.md
+
+# Bibliotecas y herramientas locales
+/R/library/
+.Rlibrary/
+.quarto-local/
+.TinyTeX/
+
+# Archivos temporales de editores
+*.swp
+*.swo
+*.tmp
+
+/.quarto/
+**/*.quarto_ipynb

@@ -1,0 +1,32 @@
+project:
+  type: default
+  render:
+    - practicas/practica_01/practica_01.qmd
+  output-dir: _output
+
+format:
+  html:
+    lang: es
+    toc: true
+    number-sections: true
+  pdf:
+    # Babel carga su definición española incorporada sin necesitar spanish.ldf.
+    lang: en
+    documentclass: article
+    papersize: a4
+    fontsize: 11pt
+    geometry: margin=2.5cm
+    number-sections: true
+    pdf-engine: pdflatex
+    latex-auto-install: false
+    header-includes:
+      - "\\babelprovide[import,main]{spanish}"
+      - "\\DeclareUnicodeCharacter{2212}{\\ensuremath{-}}"
+    crossref:
+      fig-title: Figura
+      tbl-title: Tabla
+      eq-prefix: Ecuación
+      fig-prefix: Figura
+      tbl-prefix: Tabla
+execute:
+  freeze: false

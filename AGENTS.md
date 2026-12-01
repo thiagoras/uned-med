@@ -54,3 +54,12 @@ Cada práctica deberá disponer de un directorio `resultados/` y otro `ia/` para
 6. Documentar la utilización de IA.
 
 Priorizar el rigor estadístico frente a la complejidad del código.
+## Documentos con Quarto
+
+- El documento académico principal se genera mediante Quarto y las fórmulas matemáticas se escriben en LaTeX.
+- Cada ejercicio dispone de su propia sección; los scripts R y los resultados se mantienen separados del texto académico.
+- No duplicar cálculos innecesariamente y conservar los resultados obtenidos mediante ejecución real.
+- Las tareas exclusivamente técnicas de infraestructura no necesitan incorporarse al registro académico de IA; las intervenciones que afecten a la resolución, interpretación o redacción académica sí deben documentarse.
+- No registrar fechas individuales de resolución en el cuerpo académico ni inventar una cronología de trabajo.
+- La presentación formal definitiva se revisará al completar todos los ejercicios.
+- El PDF debe compilar correctamente antes de considerar preparada una modificación del informe.

@@ -27,3 +27,10 @@ git version 2.43.0
 1.131.0
 e4c7e7b1d6d060162f4aa7f8225271b67ce1df75
 x64
+
+Versiones verificadas para la infraestructura Quarto:
+Quarto: 1.11.9
+Pandoc incluido en Quarto: 3.10.0
+TinyTeX: 2026.12 (TeX Live 2026; tlmgr revision 80687)
+Extensión VS Code quarto.quarto: 1.140.0
+Paquetes R: knitr 1.45, rmarkdown 2.25, MASS 7.3-60.0.1, car 3.1-2, tinytex 0.49.

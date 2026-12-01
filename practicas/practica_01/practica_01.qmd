@@ -1,0 +1,29 @@
+---
+title: "Práctica 1"
+subtitle: "Modelado Estadístico de Datos · Universidad Nacional de Educación a Distancia (UNED) · Curso 2026-2027"
+author: "Thiago Alves"
+---
+
+# Entorno computacional y reproducibilidad
+
+Los análisis se desarrollan con R y se presentan con Quarto. Los scripts y los resultados obtenidos mediante ejecución real se conservan separados del informe. Las versiones del entorno y las instrucciones para reproducir el documento y los resultados figuran en la documentación del repositorio.
+
+{{< include secciones/ejercicio_01.qmd >}}
+
+{{< include secciones/ejercicio_02.qmd >}}
+
+{{< include secciones/ejercicio_03.qmd >}}
+
+{{< include secciones/ejercicio_04.qmd >}}
+
+{{< include secciones/ejercicio_05.qmd >}}
+
+{{< include secciones/ejercicio_06.qmd >}}
+
+# Referencias bibliográficas
+
+# Anexos
+
+## Documentación de utilización de inteligencia artificial
+
+La documentación correspondiente a cada ejercicio se conserva en el directorio `ia/` de esta práctica. Para el ejercicio 1, véase [el registro de utilización de IA](ia/ejercicio_01.md).
