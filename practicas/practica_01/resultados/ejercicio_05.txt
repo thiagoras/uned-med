@@ -1,0 +1,262 @@
+Simulación: semilla 42, 1000 repeticiones, n de entrenamiento y prueba = 200.
+Las muestras de prueba se generan mediante extracciones nuevas; no se reutiliza entrenamiento.
+La desviación entre repeticiones y el error estándar medio son medidas distintas.
+
+   rho   n repeticiones correlacion_media vif_mediano vif_teorico r2_medio
+ 0.000 200         1000        0.00032075     1.00216     1.00000 0.819058
+ 0.500 200         1000        0.50087504     1.33742     1.33333 0.871416
+ 0.900 200         1000        0.90001793     5.31118     5.26316 0.895898
+ 0.990 200         1000        0.98997855    50.85389    50.25126 0.898999
+ 0.999 200         1000        0.99899215   501.65115   500.25013 0.900513
+ r2_ajustado_medio rmse_entrenamiento_medio rmse_prueba_medio suma_media
+          0.817221                  1.98081           2.01765    6.00031
+          0.870111                  1.98036           2.01557    5.99592
+          0.894842                  1.97702           2.01401    6.00146
+          0.897973                  1.98748           2.01045    5.99861
+          0.899503                  1.98197           2.01707    6.01029
+  suma_sd b0_media    b0_sd    b0_sesgo b0_se_medio b0_ic_amplitud_media
+ 0.200707  9.99868 0.139192 -0.00131913    0.141874             0.559573
+ 0.171081  9.99753 0.152625 -0.00246715    0.141841             0.559444
+ 0.143282 10.00243 0.140542  0.00243355    0.141549             0.558290
+ 0.144937 10.00151 0.135817  0.00151387    0.142322             0.561339
+ 0.140771 10.00144 0.146089  0.00143924    0.141936             0.559819
+ b0_signo_contrario b0_cobertura b1_media    b1_sd    b1_sesgo b1_se_medio
+                  0        0.954  2.99463 0.143929 -0.00536962    0.142183
+                  0        0.932  2.98986 0.164082 -0.01014267    0.164739
+                  0        0.956  3.00212 0.328378  0.00211720    0.327058
+                  0        0.968  3.02122 1.033518  0.02121563    1.015352
+                  0        0.944  2.94889 3.165868 -0.05110816    3.182180
+ b1_ic_amplitud_media b1_signo_contrario b1_cobertura b2_media    b2_sd
+             0.560792              0.000        0.942  3.00568 0.142296
+             0.649756              0.000        0.952  3.00606 0.165825
+             1.289967              0.000        0.948  2.99934 0.322946
+             4.004709              0.003        0.947  2.97739 1.028519
+            12.551021              0.175        0.950  3.06140 3.167257
+     b2_sesgo b2_se_medio b2_ic_amplitud_media b2_signo_contrario b2_cobertura
+  0.005681324    0.142295             0.561232              0.000        0.947
+  0.006058529    0.164351             0.648226              0.000        0.947
+ -0.000656839    0.326746             1.288739              0.000        0.947
+ -0.022606051    1.014782             4.002459              0.003        0.953
+  0.061399216    3.181876            12.549823              0.168        0.950
+
+Rangos de indicadores individuales por escenario:
+
+rho = 0 
+  correlacion               b0               b1              b2       
+ Min.   :-0.2173781   Min.   : 9.584   Min.   :2.511   Min.   :2.421  
+ 1st Qu.:-0.0443830   1st Qu.: 9.905   1st Qu.:2.900   1st Qu.:2.918  
+ Median : 0.0014479   Median :10.002   Median :2.998   Median :3.004  
+ Mean   : 0.0003208   Mean   : 9.999   Mean   :2.995   Mean   :3.006  
+ 3rd Qu.: 0.0480009   3rd Qu.:10.090   3rd Qu.:3.094   3rd Qu.:3.101  
+ Max.   : 0.2570175   Max.   :10.407   Max.   :3.486   Max.   :3.412  
+      se0              se1              se2              li0        
+ Min.   :0.1198   Min.   :0.1158   Min.   :0.1101   Min.   : 9.300  
+ 1st Qu.:0.1369   1st Qu.:0.1351   1st Qu.:0.1352   1st Qu.: 9.622  
+ Median :0.1419   Median :0.1419   Median :0.1420   Median : 9.721  
+ Mean   :0.1419   Mean   :0.1422   Mean   :0.1423   Mean   : 9.719  
+ 3rd Qu.:0.1467   3rd Qu.:0.1490   3rd Qu.:0.1491   3rd Qu.: 9.806  
+ Max.   :0.1694   Max.   :0.1753   Max.   :0.1830   Max.   :10.127  
+      li1             li2             ls0              ls1       
+ Min.   :2.227   Min.   :2.142   Min.   : 9.865   Min.   :2.796  
+ 1st Qu.:2.621   1st Qu.:2.635   1st Qu.:10.185   1st Qu.:3.182  
+ Median :2.715   Median :2.724   Median :10.281   Median :3.282  
+ Mean   :2.714   Mean   :2.725   Mean   :10.278   Mean   :3.275  
+ 3rd Qu.:2.813   3rd Qu.:2.819   3rd Qu.:10.372   3rd Qu.:3.377  
+ Max.   :3.183   Max.   :3.136   Max.   :10.696   Max.   :3.789  
+      ls2              p0                   p1                  p2           
+ Min.   :2.700   Min.   : 0.000e+00   Min.   :0.000e+00   Min.   :0.000e+00  
+ 1st Qu.:3.196   1st Qu.: 0.000e+00   1st Qu.:0.000e+00   1st Qu.:0.000e+00  
+ Median :3.284   Median : 0.000e+00   Median :0.000e+00   Median :0.000e+00  
+ Mean   :3.286   Mean   :1.735e-132   Mean   :1.756e-41   Mean   :8.897e-41  
+ 3rd Qu.:3.382   3rd Qu.: 0.000e+00   3rd Qu.:0.000e+00   3rd Qu.:0.000e+00  
+ Max.   :3.699   Max.   :1.044e-129   Max.   :1.456e-38   Max.   :5.888e-38  
+      vif1            vif2             r2          r2_ajustado    
+ Min.   :1.000   Min.   :1.000   Min.   :0.7385   Min.   :0.7359  
+ 1st Qu.:1.000   1st Qu.:1.000   1st Qu.:0.8044   1st Qu.:0.8024  
+ Median :1.002   Median :1.002   Median :0.8210   Median :0.8192  
+ Mean   :1.005   Mean   :1.005   Mean   :0.8191   Mean   :0.8172  
+ 3rd Qu.:1.006   3rd Qu.:1.006   3rd Qu.:0.8345   3rd Qu.:0.8328  
+ Max.   :1.071   Max.   :1.071   Max.   :0.8833   Max.   :0.8821  
+ rmse_entrenamiento  rmse_prueba         suma      
+ Min.   :1.678      Min.   :1.711   Min.   :5.254  
+ 1st Qu.:1.914      1st Qu.:1.950   1st Qu.:5.879  
+ Median :1.981      Median :2.019   Median :6.011  
+ Mean   :1.981      Mean   :2.018   Mean   :6.000  
+ 3rd Qu.:2.047      3rd Qu.:2.081   3rd Qu.:6.126  
+ Max.   :2.294      Max.   :2.378   Max.   :6.587  
+
+rho = 0.5 
+  correlacion           b0               b1              b2       
+ Min.   :0.3013   Min.   : 9.549   Min.   :2.479   Min.   :2.509  
+ 1st Qu.:0.4690   1st Qu.: 9.890   1st Qu.:2.870   1st Qu.:2.895  
+ Median :0.5023   Median : 9.994   Median :2.991   Median :3.004  
+ Mean   :0.5009   Mean   : 9.998   Mean   :2.990   Mean   :3.006  
+ 3rd Qu.:0.5356   3rd Qu.:10.106   3rd Qu.:3.112   3rd Qu.:3.114  
+ Max.   :0.6447   Max.   :10.431   Max.   :3.527   Max.   :3.605  
+      se0              se1              se2              li0        
+ Min.   :0.1159   Min.   :0.1319   Min.   :0.1264   Min.   : 9.266  
+ 1st Qu.:0.1369   1st Qu.:0.1571   1st Qu.:0.1561   1st Qu.: 9.608  
+ Median :0.1415   Median :0.1638   Median :0.1639   Median : 9.719  
+ Mean   :0.1418   Mean   :0.1647   Mean   :0.1644   Mean   : 9.718  
+ 3rd Qu.:0.1467   3rd Qu.:0.1723   3rd Qu.:0.1719   3rd Qu.: 9.825  
+ Max.   :0.1669   Max.   :0.1999   Max.   :0.2077   Max.   :10.155  
+      li1             li2             ls0              ls1       
+ Min.   :2.166   Min.   :2.167   Min.   : 9.831   Min.   :2.792  
+ 1st Qu.:2.550   1st Qu.:2.566   1st Qu.:10.173   1st Qu.:3.197  
+ Median :2.671   Median :2.680   Median :10.275   Median :3.317  
+ Mean   :2.665   Mean   :2.682   Mean   :10.277   Mean   :3.315  
+ 3rd Qu.:2.781   3rd Qu.:2.795   3rd Qu.:10.384   3rd Qu.:3.436  
+ Max.   :3.162   Max.   :3.306   Max.   :10.707   Max.   :3.892  
+      ls2              p0                   p1                  p2           
+ Min.   :2.811   Min.   : 0.000e+00   Min.   :0.000e+00   Min.   :0.000e+00  
+ 1st Qu.:3.220   1st Qu.: 0.000e+00   1st Qu.:0.000e+00   1st Qu.:0.000e+00  
+ Median :3.327   Median : 0.000e+00   Median :0.000e+00   Median :0.000e+00  
+ Mean   :3.330   Mean   :1.708e-129   Mean   :2.912e-33   Mean   :1.011e-32  
+ 3rd Qu.:3.438   3rd Qu.: 0.000e+00   3rd Qu.:0.000e+00   3rd Qu.:0.000e+00  
+ Max.   :3.904   Max.   :1.683e-126   Max.   :1.629e-30   Max.   :8.022e-30  
+      vif1            vif2             r2          r2_ajustado    
+ Min.   :1.100   Min.   :1.100   Min.   :0.8087   Min.   :0.8067  
+ 1st Qu.:1.282   1st Qu.:1.282   1st Qu.:0.8606   1st Qu.:0.8592  
+ Median :1.337   Median :1.337   Median :0.8722   Median :0.8709  
+ Mean   :1.347   Mean   :1.347   Mean   :0.8714   Mean   :0.8701  
+ 3rd Qu.:1.402   3rd Qu.:1.402   3rd Qu.:0.8828   3rd Qu.:0.8816  
+ Max.   :1.711   Max.   :1.711   Max.   :0.9186   Max.   :0.9177  
+ rmse_entrenamiento  rmse_prueba         suma      
+ Min.   :1.621      Min.   :1.727   Min.   :5.398  
+ 1st Qu.:1.911      1st Qu.:1.952   1st Qu.:5.874  
+ Median :1.976      Median :2.016   Median :5.995  
+ Mean   :1.980      Mean   :2.016   Mean   :5.996  
+ 3rd Qu.:2.050      3rd Qu.:2.079   3rd Qu.:6.112  
+ Max.   :2.338      Max.   :2.358   Max.   :6.542  
+
+rho = 0.9 
+  correlacion           b0               b1              b2       
+ Min.   :0.8429   Min.   : 9.477   Min.   :1.898   Min.   :1.971  
+ 1st Qu.:0.8915   1st Qu.: 9.910   1st Qu.:2.795   1st Qu.:2.775  
+ Median :0.9010   Median :10.006   Median :3.002   Median :2.998  
+ Mean   :0.9000   Mean   :10.002   Mean   :3.002   Mean   :2.999  
+ 3rd Qu.:0.9097   3rd Qu.:10.099   3rd Qu.:3.224   3rd Qu.:3.219  
+ Max.   :0.9362   Max.   :10.404   Max.   :4.198   Max.   :3.898  
+      se0              se1              se2              li0        
+ Min.   :0.1209   Min.   :0.2590   Min.   :0.2630   Min.   : 9.219  
+ 1st Qu.:0.1365   1st Qu.:0.3106   1st Qu.:0.3090   1st Qu.: 9.631  
+ Median :0.1417   Median :0.3266   Median :0.3253   Median : 9.724  
+ Mean   :0.1415   Mean   :0.3271   Mean   :0.3267   Mean   : 9.723  
+ 3rd Qu.:0.1466   3rd Qu.:0.3424   3rd Qu.:0.3412   3rd Qu.: 9.818  
+ Max.   :0.1634   Max.   :0.4097   Max.   :0.4136   Max.   :10.117  
+      li1             li2             ls0              ls1       
+ Min.   :1.240   Min.   :1.251   Min.   : 9.735   Min.   :2.555  
+ 1st Qu.:2.137   1st Qu.:2.140   1st Qu.:10.191   1st Qu.:3.432  
+ Median :2.354   Median :2.356   Median :10.285   Median :3.647  
+ Mean   :2.357   Mean   :2.355   Mean   :10.282   Mean   :3.647  
+ 3rd Qu.:2.578   3rd Qu.:2.569   3rd Qu.:10.379   3rd Qu.:3.869  
+ Max.   :3.501   Max.   :3.269   Max.   :10.690   Max.   :4.895  
+      ls2              p0                   p1                  p2           
+ Min.   :2.650   Min.   : 0.000e+00   Min.   :0.000e+00   Min.   :0.000e+00  
+ 1st Qu.:3.430   1st Qu.: 0.000e+00   1st Qu.:0.000e+00   1st Qu.:0.000e+00  
+ Median :3.642   Median : 0.000e+00   Median :0.000e+00   Median :0.000e+00  
+ Mean   :3.644   Mean   :1.750e-132   Mean   :1.914e-10   Mean   :5.127e-10  
+ 3rd Qu.:3.863   3rd Qu.: 0.000e+00   3rd Qu.:8.000e-15   3rd Qu.:8.000e-15  
+ Max.   :4.646   Max.   :7.274e-130   Max.   :1.158e-07   Max.   :2.845e-07  
+      vif1            vif2             r2          r2_ajustado    
+ Min.   :3.454   Min.   :3.454   Min.   :0.8475   Min.   :0.8460  
+ 1st Qu.:4.874   1st Qu.:4.874   1st Qu.:0.8862   1st Qu.:0.8851  
+ Median :5.311   Median :5.311   Median :0.8970   Median :0.8960  
+ Mean   :5.358   Mean   :5.358   Mean   :0.8959   Mean   :0.8948  
+ 3rd Qu.:5.802   3rd Qu.:5.802   3rd Qu.:0.9056   3rd Qu.:0.9047  
+ Max.   :8.091   Max.   :8.091   Max.   :0.9359   Max.   :0.9353  
+ rmse_entrenamiento  rmse_prueba         suma      
+ Min.   :1.692      Min.   :1.722   Min.   :5.538  
+ 1st Qu.:1.908      1st Qu.:1.947   1st Qu.:5.904  
+ Median :1.978      Median :2.012   Median :6.002  
+ Mean   :1.977      Mean   :2.014   Mean   :6.001  
+ 3rd Qu.:2.048      3rd Qu.:2.081   3rd Qu.:6.102  
+ Max.   :2.286      Max.   :2.306   Max.   :6.475  
+
+rho = 0.99 
+  correlacion           b0               b1                b2         
+ Min.   :0.9848   Min.   : 9.493   Min.   :-0.2398   Min.   :-0.2101  
+ 1st Qu.:0.9891   1st Qu.: 9.908   1st Qu.: 2.3489   1st Qu.: 2.2451  
+ Median :0.9901   Median :10.003   Median : 3.0179   Median : 2.9837  
+ Mean   :0.9900   Mean   :10.002   Mean   : 3.0212   Mean   : 2.9774  
+ 3rd Qu.:0.9910   3rd Qu.:10.098   3rd Qu.: 3.7445   3rd Qu.: 3.6403  
+ Max.   :0.9937   Max.   :10.455   Max.   : 6.2998   Max.   : 5.9993  
+      se0              se1              se2              li0        
+ Min.   :0.1193   Min.   :0.8007   Min.   :0.8140   Min.   : 9.232  
+ 1st Qu.:0.1375   1st Qu.:0.9661   1st Qu.:0.9643   1st Qu.: 9.626  
+ Median :0.1421   Median :1.0145   Median :1.0115   Median : 9.723  
+ Mean   :0.1423   Mean   :1.0154   Mean   :1.0148   Mean   : 9.721  
+ 3rd Qu.:0.1468   3rd Qu.:1.0638   3rd Qu.:1.0628   3rd Qu.: 9.818  
+ Max.   :0.1701   Max.   :1.2995   Max.   :1.2852   Max.   :10.185  
+      li1               li2               ls0              ls1       
+ Min.   :-2.3378   Min.   :-2.2292   Min.   : 9.754   Min.   :1.601  
+ 1st Qu.: 0.3238   1st Qu.: 0.2756   1st Qu.:10.186   1st Qu.:4.366  
+ Median : 1.0353   Median : 0.9853   Median :10.285   Median :5.011  
+ Mean   : 1.0189   Mean   : 0.9762   Mean   :10.282   Mean   :5.024  
+ 3rd Qu.: 1.7533   3rd Qu.: 1.6492   3rd Qu.:10.381   3rd Qu.:5.746  
+ Max.   : 4.2853   Max.   : 4.0345   Max.   :10.724   Max.   :8.314  
+      ls2              p0                   p1                  p2           
+ Min.   :1.749   Min.   : 0.000e+00   Min.   :0.0000000   Min.   :0.0000000  
+ 1st Qu.:4.237   1st Qu.: 0.000e+00   1st Qu.:0.0002659   1st Qu.:0.0003865  
+ Median :4.997   Median : 0.000e+00   Median :0.0031366   Median :0.0037046  
+ Mean   :4.979   Mean   :6.577e-129   Mean   :0.0397808   Mean   :0.0371740  
+ 3rd Qu.:5.660   3rd Qu.: 0.000e+00   3rd Qu.:0.0229397   3rd Qu.:0.0259942  
+ Max.   :8.071   Max.   :6.524e-126   Max.   :0.9217041   Max.   :0.9755077  
+      vif1            vif2             r2          r2_ajustado    
+ Min.   :33.10   Min.   :33.10   Min.   :0.8460   Min.   :0.8444  
+ 1st Qu.:46.00   1st Qu.:46.00   1st Qu.:0.8903   1st Qu.:0.8891  
+ Median :50.85   Median :50.85   Median :0.8997   Median :0.8987  
+ Mean   :51.19   Mean   :51.19   Mean   :0.8990   Mean   :0.8980  
+ 3rd Qu.:55.61   3rd Qu.:55.61   3rd Qu.:0.9088   3rd Qu.:0.9079  
+ Max.   :80.09   Max.   :80.09   Max.   :0.9341   Max.   :0.9335  
+ rmse_entrenamiento  rmse_prueba         suma      
+ Min.   :1.668      Min.   :1.685   Min.   :5.541  
+ 1st Qu.:1.917      1st Qu.:1.945   1st Qu.:5.910  
+ Median :1.986      Median :2.011   Median :5.997  
+ Mean   :1.987      Mean   :2.010   Mean   :5.999  
+ 3rd Qu.:2.051      3rd Qu.:2.078   3rd Qu.:6.095  
+ Max.   :2.357      Max.   :2.527   Max.   :6.484  
+
+rho = 0.999 
+  correlacion           b0               b1                b2        
+ Min.   :0.9985   Min.   : 9.579   Min.   :-7.9349   Min.   :-9.706  
+ 1st Qu.:0.9989   1st Qu.: 9.897   1st Qu.: 0.9062   1st Qu.: 1.126  
+ Median :0.9990   Median :10.011   Median : 2.8497   Median : 3.173  
+ Mean   :0.9990   Mean   :10.001   Mean   : 2.9489   Mean   : 3.061  
+ 3rd Qu.:0.9991   3rd Qu.:10.103   3rd Qu.: 4.9177   3rd Qu.: 5.115  
+ Max.   :0.9994   Max.   :10.422   Max.   :15.7252   Max.   :14.018  
+      se0              se1             se2             li0        
+ Min.   :0.1207   Min.   :2.573   Min.   :2.575   Min.   : 9.282  
+ 1st Qu.:0.1374   1st Qu.:3.023   1st Qu.:3.024   1st Qu.: 9.614  
+ Median :0.1419   Median :3.167   Median :3.167   Median : 9.728  
+ Mean   :0.1419   Mean   :3.182   Mean   :3.182   Mean   : 9.722  
+ 3rd Qu.:0.1467   3rd Qu.:3.329   3rd Qu.:3.328   3rd Qu.: 9.823  
+ Max.   :0.1628   Max.   :3.894   Max.   :3.892   Max.   :10.147  
+      li1               li2               ls0              ls1        
+ Min.   :-14.064   Min.   :-16.055   Min.   : 9.844   Min.   :-1.806  
+ 1st Qu.: -5.456   1st Qu.: -5.247   1st Qu.:10.182   1st Qu.: 7.137  
+ Median : -3.325   Median : -3.061   Median :10.291   Median : 9.100  
+ Mean   : -3.327   Mean   : -3.214   Mean   :10.281   Mean   : 9.224  
+ 3rd Qu.: -1.314   3rd Qu.: -1.100   3rd Qu.:10.384   3rd Qu.:11.238  
+ Max.   :  9.380   Max.   :  7.877   Max.   :10.719   Max.   :22.071  
+      ls2               p0                   p1                  p2           
+ Min.   :-3.357   Min.   : 0.000e+00   Min.   :2.120e-06   Min.   :1.153e-05  
+ 1st Qu.: 7.336   1st Qu.: 0.000e+00   1st Qu.:1.190e-01   1st Qu.:1.029e-01  
+ Median : 9.372   Median : 0.000e+00   Median :3.298e-01   Median :2.922e-01  
+ Mean   : 9.336   Mean   :1.950e-132   Mean   :3.861e-01   Mean   :3.653e-01  
+ 3rd Qu.:11.446   3rd Qu.: 0.000e+00   3rd Qu.:6.252e-01   3rd Qu.:6.006e-01  
+ Max.   :20.159   Max.   :1.337e-129   Max.   :9.994e-01   Max.   :1.000e+00  
+      vif1            vif2             r2          r2_ajustado    
+ Min.   :328.7   Min.   :328.7   Min.   :0.8533   Min.   :0.8518  
+ 1st Qu.:454.4   1st Qu.:454.4   1st Qu.:0.8924   1st Qu.:0.8913  
+ Median :501.7   Median :501.7   Median :0.9009   Median :0.8998  
+ Mean   :507.1   Mean   :507.1   Mean   :0.9005   Mean   :0.8995  
+ 3rd Qu.:554.7   3rd Qu.:554.7   3rd Qu.:0.9096   3rd Qu.:0.9086  
+ Max.   :804.6   Max.   :804.6   Max.   :0.9339   Max.   :0.9332  
+ rmse_entrenamiento  rmse_prueba         suma      
+ Min.   :1.693      Min.   :1.638   Min.   :5.547  
+ 1st Qu.:1.918      1st Qu.:1.946   1st Qu.:5.914  
+ Median :1.984      Median :2.016   Median :6.014  
+ Mean   :1.982      Mean   :2.017   Mean   :6.010  
+ 3rd Qu.:2.048      3rd Qu.:2.084   3rd Qu.:6.105  
+ Max.   :2.268      Max.   :2.337   Max.   :6.499  

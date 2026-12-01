@@ -1,3 +1,52 @@
-# Ejercicio 6
+# Ejercicio 6. Diseño de investigación e inferencia causal
 
-## Resolución
+## Enunciado
+
+(2 puntos) ¿Qué diseño presenta la mayor capacidad para establecer una relación causal?
+
+(Emplear 1 pág. aproximadamente para ello).
+
+Rúbrica: Se pide dar al menos 4 razones: hasta 0.50 puntos por cada una de ellas.
+
+## Diseño seleccionado
+
+El **ensayo controlado aleatorizado** (*randomized controlled trial*, RCT), correctamente diseñado y ejecutado, es el diseño experimental de referencia para estimar efectos causales cuando es ética y metodológicamente viable.
+
+## Justificación metodológica
+
+1. **Aleatorización:** la asignación aleatoria favorece, en expectativa, el equilibrio de factores pronósticos conocidos y desconocidos y reduce la confusión. No garantiza un equilibrio perfecto en cada muestra.
+2. **Manipulación:** el investigador asigna la intervención, en contraste con los estudios observacionales, donde se registran exposiciones preexistentes.
+3. **Grupo de control:** el grupo comparador aproxima el resultado contrafactual medio bajo ausencia de intervención o una intervención alternativa.
+4. **Precedencia temporal:** la intervención se asigna antes de medir el resultado. Este orden es necesario para la interpretación causal, pero no es suficiente por sí solo.
+5. **Enmascaramiento:** cuando es viable, ocultar la asignación a participantes, profesionales o evaluadores puede reducir sesgos de comportamiento y medición. No es imprescindible que todos los ensayos sean doble ciego. Se distingue de la **ocultación de la secuencia**, que impide prever la asignación al incorporar participantes.
+6. **Estandarización:** protocolos, mediciones y seguimiento comparables reducen diferencias sistemáticas ajenas a la intervención.
+
+El esquema conceptual es: población de estudio $\rightarrow$ participantes elegibles $\rightarrow$ asignación aleatoria $\rightarrow$ grupos de intervención y control $\rightarrow$ medición en ambos grupos $\rightarrow$ comparación de resultados. No representa datos experimentales.
+
+## Fundamentación causal
+
+Sean $Y_i(1)$ y $Y_i(0)$ los resultados potenciales del individuo $i$ bajo asignación a intervención y control, respectivamente. El efecto causal medio es
+
+$$
+ATE=E[Y(1)-Y(0)].
+$$
+
+Solo se observa uno de los dos resultados potenciales por individuo. Con asignación aleatoria correctamente realizada, consistencia, ausencia de interferencia y observación adecuada de los resultados, la diferencia de medias de los grupos estima el efecto causal medio de la **asignación**:
+
+$$
+\widehat{ATE}=\overline{Y}_{T=1}-\overline{Y}_{T=0}.
+$$
+
+Si hay incumplimiento, este efecto de asignar la intervención no es necesariamente el efecto de recibirla; estimar este último requiere supuestos y métodos adicionales.
+
+## Limitaciones y conclusión
+
+Los estudios transversales observan exposición y resultado en un momento; los de casos y controles parten del resultado y comparan exposiciones; las cohortes siguen grupos según su exposición; los cuasiexperimentos aprovechan variaciones de asignación no aleatoria. Pueden aportar evidencia causal mediante estrategias de identificación y supuestos adecuados, aunque no cuentan necesariamente con la protección frente a la confusión de una aleatorización bien realizada. La calidad y el contexto importan: no existe una jerarquía universal independiente de ellos.
+
+Los ensayos pueden afrontar restricciones éticas, costes, dificultades operativas, incumplimiento y pérdidas de seguimiento. La validez causal en las condiciones estudiadas no garantiza generalización a otras poblaciones. Por ello, un ensayo aleatorizado bien ejecutado es la opción de referencia cuando resulta viable, no una garantía absoluta de causalidad.
+
+Como referencia externa, distinta del material docente de la UNED: Hernán, M. A. y Robins, J. M. (2020), *Causal Inference: What If*, Chapman & Hall/CRC, [recurso oficial](https://miguelhernan.org/whatifbook). Para la distinción entre ocultación de asignación y enmascaramiento, véase también [CDC, GRADE Handbook, capítulo 8](https://www.cdc.gov/acip-grade-handbook/hcp/chapter-8-domains-decreasing-certainty-in-the-evidence/index.html).
+
+## Utilización de inteligencia artificial
+
+ChatGPT (GPT-6.2) propuso el diseño, la fundamentación, las limitaciones y las referencias; OpenAI Codex redactó, integró y validó el documento. El [registro de IA](ia/ejercicio_06.md) documenta la intervención. La revisión académica del estudiante queda pendiente.
