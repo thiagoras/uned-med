@@ -1,0 +1,23 @@
+---
+title: "Práctica 2"
+subtitle: "Modelado Estadístico de Datos"
+author: "Thiago Rodrigues Alves da Silva"
+---
+
+Universidad Nacional de Educación a Distancia (UNED)
+
+Máster Universitario en Ciencia de Datos
+
+Curso académico 2026-2027
+
+{{< include secciones/ejercicio_01.qmd >}}
+
+{{< include secciones/ejercicio_02.qmd >}}
+
+{{< include secciones/ejercicio_03.qmd >}}
+
+{{< include secciones/ejercicio_04.qmd >}}
+
+{{< include secciones/ejercicio_05.qmd >}}
+
+{{< include secciones/ejercicio_06.qmd >}}

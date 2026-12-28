@@ -1,12 +1,15 @@
 # Modelado Estadístico de Datos — UNED
 
-Repositorio de trabajo de la asignatura Modelado Estadístico de Datos, curso 2026-2027. La práctica 1 se redacta en Quarto y conserva por separado los scripts R, resultados obtenidos por ejecución real y registros académicos de utilización de IA.
+Repositorio de trabajo de la asignatura Modelado Estadístico de Datos, curso 2026-2027. Las prácticas se redactan en Quarto y conservan por separado los scripts R, resultados obtenidos por ejecución real y registros académicos de utilización de IA.
 
 ## Organización
 
 - `practicas/practica_01/enunciado.pdf`: enunciado de la práctica.
 - `practicas/practica_01/practica_01.qmd`: documento principal; `secciones/` contiene una sección por ejercicio.
 - `practicas/practica_01/ejercicio_*.R`: scripts y pruebas; `resultados/`: salidas y figuras; `ia/`: documentación académica de IA.
+- `practicas/practica_02/`: enunciado, documento Quarto y seis secciones pendientes; `resultados/` e `ia/` quedan preparados para los resultados y registros futuros.
+- `materiales_originales/` dentro de cada práctica: copias de los enunciados con sus nombres originales. `enunciado.pdf` es la copia de referencia de trabajo.
+- `practicas/practica_01/entrega/resultado.pdf`: PDF conservado de la carpeta original del estudiante; su presencia no acredita que se haya enviado.
 - `apuntes/`, `ejemplos/`, `examenes/`: materiales complementarios.
 - `_quarto.yml`: configuración del proyecto. `_output/`: informes generados, no versionados. `entorno_R.txt` conserva el entorno original de los resultados; `entorno_desarrollo.txt` registra las versiones comprobadas.
 
@@ -22,11 +25,13 @@ Para PDF se usa pdfLaTeX, Babel con sus datos de español y los paquetes LaTeX r
 git clone https://github.com/thiagoras/uned-med.git
 cd uned-med
 quarto check
-quarto render --to pdf
-quarto render --to html
+quarto render practicas/practica_01/practica_01.qmd --to pdf
+quarto render practicas/practica_01/practica_01.qmd --to html
+quarto render practicas/practica_02/practica_02.qmd --to pdf
+quarto render practicas/practica_02/practica_02.qmd --to html
 ```
 
-Los informes quedan en `_output/practicas/practica_01/practica_01.pdf` y `.html`. El informe lee los resultados existentes: no ejecuta los experimentos al compilar. Desde la raíz del repositorio, para regenerar las salidas del ejercicio 1 y ejecutar las pruebas:
+Cada comando compila únicamente la práctica indicada. Los informes quedan en `_output/practicas/practica_01/` y `_output/practicas/practica_02/`, respectivamente. `quarto render --to pdf` o `quarto render --to html` compila ambas prácticas. La práctica 2 es una plantilla sin ejercicios resueltos. El informe de la práctica 1 lee los resultados existentes: no ejecuta los experimentos al compilar. Desde la raíz del repositorio, para regenerar las salidas del ejercicio 1 y ejecutar las pruebas:
 
 ```sh
 cd practicas/practica_01
@@ -46,9 +51,15 @@ quarto render --to pdf
 quarto render --to html
 ```
 
+## Convenciones para las prácticas y la entrega
+
+Cada práctica se organiza en `practicas/practica_NN/`. El enunciado de trabajo se llama `enunciado.pdf` y el documento principal, `practica_NN.qmd`, incluye una sección de `secciones/` por ejercicio. Los scripts R permanecen separados del texto; sus resultados y figuras se guardan en `resultados/`, y la documentación académica de IA en `ia/`. Los registros de versiones del entorno se conservan con la práctica a la que correspondan; los archivos `entorno_R.txt` y `entorno_desarrollo.txt` de la raíz documentan el entorno original de la práctica 1 y no prueban ejecuciones de otras prácticas.
+
+Quarto genera informes de trabajo en `_output/`, directorio ignorado por Git que puede regenerarse. Cuando se prepare una entrega, conservar en `practicas/practica_NN/entrega/` los archivos concretos preparados o enviados, incluido el anexo de IA cuando corresponda. Indicar su estado real y no dar por enviado un archivo solo por estar en esa carpeta. Los enunciados originales se conservan en `materiales_originales/`; las copias normalizadas `enunciado.pdf` facilitan su localización.
+
 ## Uso de IA
 
-ChatGPT puede utilizarse para discutir y revisar el contenido; Codex puede ayudar con archivos y ejecución. El estudiante debe verificar los resultados y conservar los prompts y respuestas académicos pertinentes en `ia/`, distinguiéndolos de las tareas exclusivamente técnicas. El documento Quarto es la fuente principal; Google Docs queda fuera del flujo de trabajo. La entrega debe incluir el informe y el anexo independiente de IA, junto con las transcripciones pendientes que aporte el estudiante.
+ChatGPT Desktop puede utilizarse para explicaciones matemáticas, discusión y revisión; Codex puede ayudar con archivos, código, ejecución y validación. El estudiante debe trasladar al repositorio los prompts y respuestas relevantes de Desktop, ya que Codex no tiene acceso automático a esa conversación. El estudiante debe verificar los resultados y conservar los prompts y respuestas académicos pertinentes en `ia/`, distinguiéndolos de las tareas exclusivamente técnicas. El documento Quarto es la fuente principal; Google Docs queda fuera del flujo de trabajo. La entrega debe incluir el informe y el anexo independiente de IA, junto con las transcripciones pendientes que aporte el estudiante.
 
 ## Entrega candidata
 
