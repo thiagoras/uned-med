@@ -12,16 +12,12 @@ La elección inicial acierta con probabilidad $p_0=1/3$; las otras dos puertas c
 
 ## Código utilizado
 
-El siguiente extracto literal de `ejercicio_04.R` simula 30 000 rondas, verifica las reglas y ajusta ambos modelos usando solo `X` (el script completo además guarda salidas en `resultados/`).
+El siguiente extracto de `ejercicio_04.R` muestra los ajustes de ambos modelos usando solo `X`; el código completo figura en el anexo de código.
 
-```{r}
-#| echo: false
-#| output: asis
-lineas <- readLines("ejercicio_04.R", encoding = "UTF-8")
-inicio <- grep("^# --- INICIO CODIGO ---$", lineas) + 1L
-fin <- grep("^# --- FIN CODIGO ---$", lineas) - 1L
-stopifnot(length(inicio) == 1L, length(fin) == 1L, inicio <= fin)
-cat("```{.r}\n", paste(lineas[inicio:fin], collapse = "\n"), "\n```\n", sep = "")
+```r
+# Extracto: los modelos usan la estrategia X como predictora.
+mod_log <- glm(Y ~ X, data = datos, family = binomial("logit"))
+mod_lda <- MASS::lda(Y ~ X, data = datos)
 ```
 
 ## Resultados de la simulación y de los modelos
@@ -59,6 +55,10 @@ tabla[-1] <- lapply(tabla[-1], formatC, format = "f", digits = 4, decimal.mark =
 knitr::kable(tabla, align = c("l", "r", "r", "r", "r"), row.names = FALSE)
 ```
 
-Ambos modelos asignan mayor probabilidad de victoria a cambiar. Con el umbral de 0,5, clasifican como victoria el cambio y como derrota la permanencia. Sin embargo, para **estimar e interpretar la probabilidad de victoria según la estrategia**, la **regresión logística** es preferible a la LDA: no exige normalidad de la predictora binaria, reproduce las frecuencias observadas (modelo saturado) e interpreta el efecto mediante *odds ratios*, mientras que la LDA distorsiona las probabilidades posteriores.
+Ambos modelos asignan mayor probabilidad de victoria a cambiar. En la simulación, la regresión logística estimó aproximadamente un 33 % de victorias al mantener y un 66 % al cambiar, valores próximos a las probabilidades teóricas $1/3$ y $2/3$.
 
-Finalmente, ni `glm` ni `lda` explican por sí solos la paradoja: ambos describen la asociación entre `X` e `Y` generada por la simulación; la explicación probabilística proviene de las reglas informativas del presentador. Esta conclusión se limita exclusivamente a las dos técnicas comparadas.
+Entre los métodos comparados, la regresión logística es más adecuada para estimar e interpretar la probabilidad de victoria según la estrategia. También permite interpretar la *odds ratio* estimada de 3,87, distinta de la razón de probabilidades observada de 1,98.
+
+La LDA pudo ajustarse y también asignó mayor probabilidad de victoria al cambio. Sin embargo, la estrategia es binaria y no satisface la hipótesis clásica de normalidad de las variables explicativas dentro de los grupos. Sus probabilidades estimadas, 0,3208 y 0,6703, difieren tanto de las proporciones observadas, 0,3325 y 0,6585, como de las referencias teóricas $1/3$ y $2/3$.
+
+La explicación de la ventaja del cambio procede de las reglas del juego. El presentador conoce el premio y siempre abre una puerta vacía. Cambiar gana cuando la elección inicial era incorrecta, lo que ocurre en dos de los tres casos posibles; por ello, la probabilidad de victoria al cambiar es $2/3$. Los modelos describen la relación generada por la simulación.

@@ -257,3 +257,56 @@ Codex modificó `secciones/ejercicio_04.qmd` y este registro. En R se recalcular
 Se incorporó la frase solicitada sobre la clasificación con umbral 0,5. Se separaron las estimaciones del intercepto y la pendiente de sus errores estándar y se comprobó que la razón de probabilidades calculada con las frecuencias originales es 1,980632, redondeada a 1,9806.
 
 Se recompiló `practica_02.qmd` con Quarto en PDF y HTML. Se comprobaron los pasajes corregidos en las páginas 7 y 8 del PDF y en la sección correspondiente del HTML. Se regeneró el anexo HTML desde `anexo_ia.qmd`. La revisión personal del estudiante sigue pendiente.
+
+## Revisión didáctica de la conclusión
+
+Herramienta: OpenAI Codex. Modelo disponible en esta intervención: GPT-6.1 Terra. Esfuerzo de razonamiento: no disponible en la información de la sesión. No se atribuye al estudiante una revisión que aún no conste.
+
+### Solicitud literal
+
+```text
+Leia AGENTS.md e revise somente a conclusão do exercício 4 da prática 2,
+em practicas/practica_02/secciones/ejercicio_04.qmd.
+
+A conclusão atual é correta, mas está pouco didática. Reescreva-a para que
+o leitor consiga acompanhar esta sequência:
+
+1. Os dois modelos atribuem maior probabilidade de vitória à estratégia
+   de trocar.
+
+2. Na simulação, a regressão logística estimou aproximadamente 33% de
+   vitórias ao manter e 66% ao trocar. Esses valores se aproximam das
+   probabilidades teóricas de 1/3 e 2/3.
+
+3. Entre os métodos comparados, a regressão logística é mais adequada
+   para estimar e interpretar a probabilidade de vitória segundo a estratégia.
+   Ela permite interpretar também a odds ratio. Preserve a distinção entre
+   odds ratio e razão de probabilidades.
+
+4. A LDA pôde ser executada e atribuiu maior probabilidade de vitória à
+   troca. Explique que a estratégia é binária e que, portanto, não satisfaz
+   a hipótese clássica de normalidade das variáveis explicativas dentro dos
+   grupos. Indique de forma precisa que as probabilidades da LDA diferiram
+   das proporções observadas e das referências teóricas.
+
+5. Explique por que trocar ganha com probabilidade 2/3 pelas regras do jogo:
+   o apresentador conhece o prêmio e abre sempre uma porta vazia. A troca
+   ganha quando a escolha inicial estava errada, o que ocorre em dois dos
+   três casos possíveis.
+
+Confira os números e as afirmações contra o script e os resultados já
+gerados. Preserve o sentido da resolução e mantenha a conclusão concisa.
+O código completo deve continuar disponível no projeto. A reorganização
+do código e dos anexos no PDF será tratada na diagramação final.
+
+Registre o prompt e a alteração no registro de IA do exercício 4,
+identificando ferramenta, modelo e esforço efetivamente disponíveis.
+Recompile os formatos existentes e confira a legibilidade da conclusão.
+Informe os arquivos alterados e as verificações realizadas.
+```
+
+### Alteración y comprobaciones
+
+Codex reescribió únicamente los párrafos de conclusión, siguiendo el orden solicitado. Contrastó las probabilidades logísticas 0,33245574 y 0,65847234, las probabilidades LDA 0,32082981 y 0,67025882, la OR 3,87130956 y la razón de probabilidades 1,980632 con los archivos de resultados existentes y el script. La explicación de la ventaja de cambiar se basa en las reglas del juego. Los cálculos proceden de la ejecución registrada previamente, no de una nueva simulación en esta intervención.
+
+Se recompilaron el informe en PDF y HTML y el anexo en HTML. Codex inspeccionó la página 8 del PDF, donde la conclusión aparece completa y legible, y comprobó su presencia en el HTML. La revisión personal del estudiante sigue pendiente.
