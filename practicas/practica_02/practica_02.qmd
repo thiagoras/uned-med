@@ -2,6 +2,22 @@
 title: "Práctica 2"
 subtitle: "Modelado Estadístico de Datos"
 author: "Thiago Rodrigues Alves da Silva"
+filters:
+  - secciones/quiebres_codigo.lua
+format:
+  pdf:
+    pdf-engine: xelatex
+    mainfont: "DejaVu Serif"
+    monofont: "DejaVu Sans Mono"
+    highlight-style: none
+    pandoc-args: ["--listings"]
+    header-includes:
+      - "\\usepackage{listings}"
+      - "\\lstset{breaklines=true,breakatwhitespace=false,basicstyle=\\ttfamily,literate={≪}{{$\\ll$}}1}"
+      - "\\sloppy"
+      - "\\let\\verbatim\\relax\\let\\endverbatim\\relax"
+      - "\\lstnewenvironment{verbatim}{\\lstset{breaklines=true,breakatwhitespace=false}}{}"
+
 ---
 
 Universidad Nacional de Educación a Distancia (UNED)
@@ -22,6 +38,8 @@ Curso académico 2026-2027
 
 {{< include secciones/ejercicio_06.qmd >}}
 
-# Anexo de inteligencia artificial {.unnumbered}
+{{< include secciones/resumen_ia.qmd >}}
 
-Se adjunta el anexo independiente `anexo_ia.html`, que conserva los registros y el informe de revisión disponible e identifica las transcripciones pendientes.
+{{< include secciones/anexo_codigo.qmd >}}
+
+{{< include secciones/anexo_ia_completo.qmd >}}

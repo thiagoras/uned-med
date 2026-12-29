@@ -55,3 +55,11 @@ $$
 Al invertir las filas, $z$ cambia de signo y $G^2$ conserva su valor.
 El ejemplo ilustra la distinción y el resultado asintótico fundamenta
 la respuesta.
+
+
+El siguiente extracto comprueba la igualdad para la tabla hipotética. El script completo figura en el anexo de código.
+
+```r
+pearson <- chisq.test(observadas, correct = FALSE)
+stopifnot(isTRUE(all.equal(unname(z^2), unname(pearson$statistic))))
+```

@@ -26,3 +26,11 @@ $$
 donde $\mu_i$ es el número esperado de pérdidas, $t_i$ los minutos observados, $D_i=1$ indica distancia lejana y $C_i=1$ congestión alta. El término $\log(t_i)$ es un *offset* con coeficiente fijado en 1 que permite comparar tasas. El ajuste en R proporciona $\exp(\hat\beta_1)=2$, frente a 4,67 en el modelo que omite la congestión.
 
 El ejemplo muestra confusión porque la comparación cruda mezcla grupos con distinta distribución de congestión. La familia Poisson no impide este fenómeno. Los datos son ilustrativos construidos, con independencia y tasas constantes dentro de cada combinación de condiciones.
+
+
+El siguiente extracto muestra el ajuste por congestión; el script completo figura en el anexo de código.
+
+```r
+ajustado <- glm(perdidos ~ lejos + congestion_alta + offset(log(minutos)),
+                family = poisson(link = "log"), data = datos)
+```

@@ -1,0 +1,10 @@
+# Resumen de uso de inteligencia artificial {.unnumbered}
+
+Las identificaciones proceden de las configuraciones comunicadas o metadatos indicados en los registros. Las comprobaciones atribuidas a las herramientas no sustituyen la revisión personal del estudiante.
+
+1. **Ejercicio 1.** Codex, GPT-6.1 Terra y GPT-6.2 Sol en intervenciones documentadas, con esfuerzos según los registros; el identificador efectivo no se confirmó de forma independiente. Ayudó a simular, ajustar y diagnosticar los modelos. Antigravity CLI, Gemini Neon, High, según la configuración comunicada, revisó el material. Se incorporaron correcciones y Codex ejecutó las comprobaciones. Faltan transcripciones completas de conversaciones resumidas.
+2. **Ejercicio 2.** ChatGPT Desktop ayudó con el ejemplo; su modelo y esfuerzo de esa sesión y el diálogo completo están pendientes. Codex, GPT-6.2 Sol, Medium comunicado, verificó los cálculos en R. Antigravity, Gemini Neon High comunicado, revisó la presentación. Se integraron los cálculos y las correcciones documentadas.
+3. **Ejercicio 3.** Codex en Desktop, GPT-6.1 Sol y Medium comunicado, explicó la confusión, construyó el ejemplo y ejecutó el script. El diálogo previo se conserva resumido y falta su transcripción completa.
+4. **Ejercicio 4.** Antigravity CLI 1.6.5, Gemini Neon High comunicado, generó la simulación y compiló el informe; el modelo efectivo de ejecución no se confirmó. Codex revisó los resultados y propuso correcciones de interpretación, que se incorporaron. La revisión personal está pendiente.
+5. **Ejercicio 5.** Codex, GPT-6.1 Terra, esfuerzo no disponible, construyó y ejecutó el ejemplo. Antigravity, configurado como `gemini-4-neon-high`, esfuerzo high, revisó el material textual. Tras correcciones emitió «APROVADO — sem correções obrigatórias pendentes»; el checkpoint efectivo no se confirmó.
+6. **Ejercicio 6.** Antigravity CLI 1.6.5, Sonnet 5.5 Medium comunicado, preparó el cálculo y ejecutó el script. Codex CLI 0.180.0, `gpt-6.1-sol` high según metadatos de ejecución, revisó el material textual y aprobó la versión corregida. No ejecutó el script en esa revisión.

@@ -10,6 +10,13 @@ Se ajustaron dos regresiones logísticas binomiales: una con distancia lineal en
 
 ![Probabilidad de recepción. Los signos + indican las estimaciones del modelo cuadrático a cada metro.](resultados/ejercicio_01_modelos_comparacion.png){#fig-ej01-comparacion width=72%}
 
+El siguiente extracto muestra el modelo propuesto; el código completo y el orden de ejecución figuran en el anexo de código.
+
+```r
+modelo <- glm(Y ~ distancia_m + I(distancia_m^2), data = dados,
+              family = binomial(link = "logit"))
+```
+
 ## Comparación y modelo propuesto
 
 El logit estimado del modelo lineal fue $3{,}85870-0{,}20811d$. La exponencial del intercepto, 47,40, es la *odds* estimada a distancia cero, fuera del intervalo simulado; no es una *odds ratio*. Por cada metro, las odds se multiplican por $\exp(-0{,}20811)=0{,}81212$. Un cambio porcentual en odds no equivale a un cambio porcentual fijo en probabilidad.
@@ -33,10 +40,6 @@ Para la @tbl-ej01-residuos se usaron las seis franjas de la simulación, con lí
 $$
 z_g=\frac{\sum_i(Y_i-\widehat p_i)}{\sqrt{\sum_i\widehat p_i(1-\widehat p_i)}}.
 $$
-
-```{=latex}
-\newpage
-```
 
 | Franja (m) | $n_g$ | $r_g$ lineal | $z_g$ lineal | $r_g$ cuadrático | $z_g$ cuadrático |
 |:---|---:|---:|---:|---:|---:|

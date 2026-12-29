@@ -1,0 +1,825 @@
+# Anexo de código {.unnumbered}
+
+Ejecutar desde la raíz del repositorio, en el orden mostrado. Los scripts usan R base salvo los ejercicios 4 y 5, que requieren MASS. La ejecución regenera los archivos de resultados.
+
+## Ejercicio 1 {.unnumbered}
+
+### 1. `ejercicio_01_simulacion.R` {.unnumbered}
+
+```{.r}
+# Simulación de paquetes Wi-Fi para el ejercicio 1 de la práctica 2.
+# Ejecutar desde la raíz del repositorio: Rscript practicas/practica_02/ejercicio_01_simulacion.R
+
+# La semilla permite reproducir las mismas distancias y los mismos resultados.
+set.seed(20261229)
+n <- 30000
+
+# Cada distancia se genera de forma uniforme entre 1 y 30 metros.
+distancia_m <- runif(n, min = 1, max = 30)
+
+# El logit es cuadrático; su derivada -0,08 - 0,008 * distancia es
+# negativa en todo el intervalo, por lo que la probabilidad disminuye.
+logit_p <- 3 - 0.08 * distancia_m - 0.004 * distancia_m^2
+probabilidad <- plogis(logit_p)
+
+# Cada paquete se simula de forma independiente condicionada a su distancia.
+# Es una simplificación: en una red real pueden existir dependencias entre paquetes.
+Y <- rbinom(n, size = 1, prob = probabilidad)
+datos <- data.frame(distancia_m = distancia_m, probabilidad = probabilidad, Y = Y)
+
+# Comprobaciones de rango, valores binarios y orden de la probabilidad.
+orden <- order(distancia_m)
+stopifnot(nrow(datos) == n, all(is.finite(probabilidad)),
+          all(probabilidad >= 0 & probabilidad <= 1),
+          all(Y %in% c(0L, 1L)),
+          all(diff(probabilidad[orden]) <= 0))
+
+# Las seis franjas incluyen 1 y 30; los límites interiores pertenecen
+# a la franja situada a su izquierda.
+franja <- cut(distancia_m, breaks = c(1, 5, 10, 15, 20, 25, 30),
+             include.lowest = TRUE, right = TRUE)
+resumen <- do.call(rbind, lapply(levels(franja), function(intervalo) {
+  y_franja <- Y[franja == intervalo]
+  data.frame(distancia_m = intervalo, paquetes = length(y_franja),
+             proporcion_recibidos = mean(y_franja),
+             proporcion_perdidos = 1 - mean(y_franja))
+}))
+
+# Guardar los datos y los resúmenes sin ajustar ningún modelo.
+directorio <- 'practicas/practica_02/resultados'
+dir.create(directorio, recursive = TRUE, showWarnings = FALSE)
+write.csv(datos, file.path(directorio, 'ejercicio_01_datos.csv'), row.names = FALSE)
+write.csv(resumen, file.path(directorio, 'ejercicio_01_resumen_distancia.csv'), row.names = FALSE)
+resumen_texto <- capture.output({
+  cat('Semilla: 20261229\nNúmero de paquetes:', n, '\n\n')
+  cat('Primeras seis filas:\n')
+  print(head(datos), row.names = FALSE, digits = 8)
+  cat('\nProporción recibida:', mean(Y), '\n')
+  cat('Proporción perdida: ', mean(Y == 0), '\n')
+  cat('\nResumen por distancia (metros):\n')
+  print(resumen, row.names = FALSE, digits = 8)
+  cat('\nRango de probabilidades de generación en las distancias simuladas:', range(probabilidad), '\n')
+  cat('Valores observados de Y:', sort(unique(Y)), '\n')
+  cat('Comprobaciones de rango, valores binarios y monotonía: superadas.\n')
+})
+resumen_texto <- trimws(resumen_texto, which = 'right')
+writeLines(resumen_texto, file.path(directorio, 'ejercicio_01_resumen.txt'))
+cat(paste(resumen_texto, collapse = '\n'), '\n')
+
+```
+
+### 2. `ejercicio_01_modelo_linear.R` {.unnumbered}
+
+```{.r}
+# Ajuste preliminar: ejecutar desde la raíz del repositorio.
+# No modifica los datos generados por el script de simulación.
+diretorio <- 'practicas/practica_02/resultados'
+dados <- read.csv(file.path(diretorio, 'ejercicio_01_datos.csv'))
+
+# Comprobar las columnas utilizadas y evitar exclusiones silenciosas.
+stopifnot(all(c('distancia_m', 'Y') %in% names(dados)),
+          is.numeric(dados$distancia_m), is.numeric(dados$Y),
+          all(is.finite(dados$distancia_m)), all(dados$Y %in% c(0, 1)))
+
+# La respuesta es la recepción (1); la única variable explicativa es la distancia.
+modelo <- glm(Y ~ distancia_m, data = dados, family = binomial(link = 'logit'),
+              na.action = na.fail)
+probabilidades_ajustadas <- fitted(modelo)
+stopifnot(isTRUE(modelo$converged),
+          all(is.finite(probabilidades_ajustadas)),
+          all(probabilidades_ajustadas >= 0 & probabilidades_ajustadas <= 1))
+
+# La exponencial del intercepto son las odds en cero; la de la pendiente es la odds ratio.
+coeficientes <- data.frame(
+  termo = names(coef(modelo)),
+  estimativa = unname(coef(modelo)),
+  exp_estimativa = unname(exp(coef(modelo)))
+)
+
+# Las distancias ilustrativas están dentro del intervalo observado.
+distancias <- c(2, 5, 10, 15, 20, 25, 29)
+stopifnot(all(distancias >= min(dados$distancia_m)),
+          all(distancias <= max(dados$distancia_m)))
+recebimento <- as.numeric(predict(modelo, newdata = data.frame(distancia_m = distancias),
+                                  type = 'response'))
+# Esta fórmula conocida genera las probabilidades verdaderas de la simulación;
+# no participa en el ajuste ni es una estimación a partir de los datos.
+verdadeira <- plogis(3 - 0.08 * distancias - 0.004 * distancias^2)
+stopifnot(all(is.finite(recebimento)), all(recebimento >= 0 & recebimento <= 1))
+comparacao <- data.frame(distancia_m = distancias,
+                         recebimento_estimado = recebimento,
+                         perda_estimada = 1 - recebimento,
+                         recebimento_verdadeiro_simulacao = verdadeira,
+                         perda_verdadeira_simulacao = 1 - verdadeira)
+
+write.csv(coeficientes, file.path(diretorio, 'ejercicio_01_modelo_lineal_coeficientes.csv'),
+          row.names = FALSE)
+write.csv(comparacao, file.path(diretorio, 'ejercicio_01_modelo_lineal_predicciones.csv'),
+          row.names = FALSE)
+resumo <- capture.output({
+  cat('Modelo logístico lineal preliminar: Y ~ distancia_m\n')
+  cat('Convergencia:', modelo$converged, '\n')
+  cat('Rango de probabilidades ajustadas:', range(probabilidades_ajustadas), '\n\n')
+  print(summary(modelo))
+  cat('\nCoeficientes y exponenciales (intercepto: odds a 0 m; distancia: odds ratio):\n')
+  print(coeficientes, row.names = FALSE, digits = 8)
+  cat('\nComparación con probabilidades verdaderas de la simulación:\n')
+  print(comparacao, row.names = FALSE, digits = 8)
+})
+resumo <- trimws(resumo, which = 'right')
+writeLines(resumo, file.path(diretorio, 'ejercicio_01_modelo_lineal_resumen.txt'))
+cat(paste(resumo, collapse = '\n'), '\n')
+
+```
+
+### 3. `ejercicio_01_modelo_quadratico.R` {.unnumbered}
+
+```{.r}
+# Ajuste preliminar cuadrático. Ejecutar desde la raíz del repositorio.
+# Los datos y resultados del modelo lineal solo se leen.
+diretorio <- 'practicas/practica_02/resultados'
+dados <- read.csv(file.path(diretorio, 'ejercicio_01_datos.csv'))
+linear <- read.csv(file.path(diretorio, 'ejercicio_01_modelo_lineal_predicciones.csv'))
+coef_linear <- read.csv(file.path(diretorio, 'ejercicio_01_modelo_lineal_coeficientes.csv'))
+stopifnot(all(c('distancia_m', 'Y') %in% names(dados)),
+          is.numeric(dados$distancia_m), is.numeric(dados$Y),
+          all(is.finite(dados$distancia_m)), all(dados$Y %in% c(0, 1)),
+          identical(coef_linear$termo, c('(Intercept)', 'distancia_m')))
+
+# Registrar todos los avisos del ajuste, también los que no interrumpen la ejecución.
+avisos <- character()
+modelo <- withCallingHandlers(
+  glm(Y ~ distancia_m + I(distancia_m^2), data = dados,
+      family = binomial(link = 'logit'), na.action = na.fail),
+  warning = function(w) {
+    avisos <<- c(avisos, conditionMessage(w))
+    invokeRestart('muffleWarning')
+  }
+)
+ajustadas <- fitted(modelo)
+stopifnot(isTRUE(modelo$converged), all(is.finite(ajustadas)),
+          all(ajustadas >= 0 & ajustadas <= 1))
+
+# Reutilizar las mismas distancias y predicciones guardadas del modelo lineal.
+distancias <- linear$distancia_m
+stopifnot(all(is.finite(distancias)), all(distancias >= min(dados$distancia_m)),
+          all(distancias <= max(dados$distancia_m)))
+quadratico <- as.numeric(predict(modelo, newdata = data.frame(distancia_m = distancias),
+                                type = 'response'))
+verdadeira <- plogis(3 - 0.08 * distancias - 0.004 * distancias^2)
+stopifnot(all(is.finite(quadratico)), all(quadratico >= 0 & quadratico <= 1),
+          isTRUE(all.equal(verdadeira, linear$recebimento_verdadeiro_simulacao,
+                           tolerance = 1e-12)))
+comparacao <- data.frame(
+  distancia_m = distancias,
+  recepcao_linear = linear$recebimento_estimado,
+  perda_linear = linear$perda_estimada,
+  recepcao_quadratica = quadratico,
+  perda_quadratica = 1 - quadratico,
+  recepcao_verdadeira_simulacao = verdadeira,
+  perda_verdadeira_simulacao = 1 - verdadeira
+)
+coeficientes <- data.frame(termo = names(coef(modelo)), estimativa = unname(coef(modelo)))
+write.csv(coeficientes, file.path(diretorio, 'ejercicio_01_modelo_cuadratico_coeficientes.csv'), row.names = FALSE)
+write.csv(comparacao, file.path(diretorio, 'ejercicio_01_modelos_comparacion.csv'), row.names = FALSE)
+
+# La curva verdadera se conoce únicamente porque los datos son simulados.
+malha <- data.frame(distancia_m = seq(min(dados$distancia_m), max(dados$distancia_m), length.out = 400))
+curva_linear <- plogis(coef_linear$estimativa[1] + coef_linear$estimativa[2] * malha$distancia_m)
+curva_quadratica <- as.numeric(predict(modelo, newdata = malha, type = 'response'))
+curva_verdadeira <- plogis(3 - 0.08 * malha$distancia_m - 0.004 * malha$distancia_m^2)
+stopifnot(all(is.finite(curva_quadratica)), all(curva_quadratica >= 0 & curva_quadratica <= 1))
+png(file.path(diretorio, 'ejercicio_01_modelos_comparacion.png'), width = 1400, height = 900, res = 150)
+par(mar = c(4.5, 4.5, 1.5, 1))
+plot(malha$distancia_m, curva_verdadeira, type = 'l', xlim = c(0.5, 30.5), xaxs = 'i', ylim = c(0, 1), lwd = 4,
+     col = 'grey55', xlab = 'Distancia (m)', ylab = 'Probabilidad de recepción')
+lines(malha$distancia_m, curva_linear, col = '#B33C32', lwd = 2.5, lty = 2)
+# Marcar las probabilidades estimadas a cada metro para dejar visible la curva de generación.
+metros <- 1:30
+predicciones <- predict(modelo, newdata = data.frame(distancia_m = metros), type = 'response')
+points(metros, predicciones, pch = 3, col = '#1765A3', cex = 1.1, lwd = 2.2)
+leyenda <- legend('topright', legend = c('Verdadera (simulación)', 'Modelo lineal', 'Modelo cuadrático'),
+       col = c('grey55', '#B33C32', '#1765A3'), lwd = c(4, 2.5, 2.2),
+       lty = c(1, 2, 0), pch = c(NA, NA, NA), seg.len = 2.6, bty = 'n')
+# Dibujar dos cruces en el espacio reservado a la muestra de línea.
+ancho <- strwidth('M')
+centro <- leyenda$text$x[3] - 2.6 * ancho
+points(centro + c(-0.65, 0.65) * ancho, rep(leyenda$text$y[3], 2),
+       pch = 3, col = '#1765A3', cex = 1.1, lwd = 2.2)
+dev.off()
+
+resumo <- capture.output({
+  cat('Modelo logístico cuadrático preliminar: Y ~ distancia_m + I(distancia_m^2)\n')
+  cat('Convergencia:', modelo$converged, '\n')
+  cat('Avisos del ajuste:', if (length(avisos)) paste(avisos, collapse = ' | ') else 'ninguno', '\n')
+  cat('Rango de probabilidades ajustadas:', range(ajustadas), '\n\n')
+  print(summary(modelo))
+  cat('\nCoeficientes:\n')
+  print(coeficientes, row.names = FALSE, digits = 8)
+  cat('\nComparación con el modelo lineal y la verdad de la simulación:\n')
+  print(comparacao, row.names = FALSE, digits = 8)
+})
+resumo <- trimws(resumo, which = 'right')
+writeLines(resumo, file.path(diretorio, 'ejercicio_01_modelo_cuadratico_resumen.txt'))
+cat(paste(resumo, collapse = '\n'), '\n')
+
+```
+
+### 4. `ejercicio_01_diagnostico.R` {.unnumbered}
+
+```{.r}
+# Comparación y diagnóstico de los modelos. Ejecutar desde la raíz del repositorio.
+# Los archivos anteriores solo se leen; los nuevos resultados se guardan por separado.
+diretorio <- 'practicas/practica_02/resultados'
+dados <- read.csv(file.path(diretorio, 'ejercicio_01_datos.csv'))
+stopifnot(all(c('distancia_m', 'Y') %in% names(dados)),
+          is.numeric(dados$distancia_m), all(is.finite(dados$distancia_m)),
+          all(dados$distancia_m >= 1 & dados$distancia_m <= 30),
+          all(dados$Y %in% c(0, 1)))
+
+# Registrar los avisos emitidos por cada ajuste glm.
+ajustar <- function(formula) {
+  avisos <- character()
+  modelo <- withCallingHandlers(
+    glm(formula, data = dados, family = binomial(link = 'logit'), na.action = na.fail),
+    warning = function(w) {
+      avisos <<- c(avisos, conditionMessage(w))
+      invokeRestart('muffleWarning')
+    }
+  )
+  list(modelo = modelo, avisos = avisos)
+}
+ajustes <- list(lineal = ajustar(Y ~ distancia_m),
+                cuadratico = ajustar(Y ~ distancia_m + I(distancia_m^2)))
+modelos <- lapply(ajustes, function(x) x$modelo)
+stopifnot(all(vapply(modelos, function(m) isTRUE(m$converged), logical(1))),
+          all(vapply(modelos, function(m) all(is.finite(fitted(m))) &&
+                       all(fitted(m) >= 0 & fitted(m) <= 1), logical(1))))
+
+# Verificar que los reajustes reproduzcan los coeficientes guardados.
+for (nome in names(modelos)) {
+  anterior <- read.csv(file.path(diretorio, paste0('ejercicio_01_modelo_', nome, '_coeficientes.csv')))
+  stopifnot(identical(anterior$termo, names(coef(modelos[[nome]]))),
+            isTRUE(all.equal(anterior$estimativa, unname(coef(modelos[[nome]])), tolerance = 1e-10)))
+}
+
+# Prueba de razón de verosimilitudes para modelos binomiales anidados.
+comparacao <- anova(modelos$lineal, modelos$cuadratico, test = 'Chisq')
+diferencas <- abs(fitted(modelos$cuadratico) - fitted(modelos$lineal))
+medidas_diferenca <- c(media = mean(diferencas), mediana = median(diferencas),
+                       p95 = unname(quantile(diferencas, 0.95)), maximo = max(diferencas))
+
+# Residuos individuales y medidas de influencia de cada modelo.
+n <- nrow(dados)
+residuos <- list()
+influencia <- list()
+for (nome in names(modelos)) {
+  m <- modelos[[nome]]
+  residuos[[nome]] <- data.frame(respuesta = residuals(m, type = 'response'),
+                                  pearson = residuals(m, type = 'pearson'),
+                                  deviance = residuals(m, type = 'deviance'))
+  cook <- cooks.distance(m)
+  leverage <- hatvalues(m)
+  p <- length(coef(m))
+  influencia[[nome]] <- data.frame(modelo = nome, parametros = p,
+                                  umbral_cook = 4 / n, n_cook_mayor = sum(cook > 4 / n),
+                                  max_cook = max(cook), fila_max_cook = which.max(cook),
+                                  umbral_leverage = 2 * p / n,
+                                  n_leverage_mayor = sum(leverage > 2 * p / n),
+                                  max_leverage = max(leverage), fila_max_leverage = which.max(leverage))
+  # Gráficos individuales completos: dos bandas son inherentes a los datos binarios.
+  png(file.path(diretorio, paste0('ejercicio_01_diagnostico_residuos_', nome, '.png')),
+      width = 1600, height = 1900, res = 150)
+  par(mfrow = c(3, 2), mar = c(4, 4, 2, 1))
+  titulos <- c(respuesta = 'Respuesta', pearson = 'Pearson', deviance = 'Deviance')
+  for (tipo in names(residuos[[nome]])) {
+    for (eixo in c('distancia', 'ajustada')) {
+      x <- if (eixo == 'distancia') dados$distancia_m else fitted(m)
+      rotulo <- if (eixo == 'distancia') 'Distancia (m)' else 'Probabilidad ajustada'
+      plot(x, residuos[[nome]][[tipo]], pch = 16, cex = 0.22,
+           col = rgb(0.05, 0.25, 0.45, 0.12), xlab = rotulo,
+           ylab = paste('Residuo de', titulos[tipo]), main = paste(nome, '-', titulos[tipo]))
+      abline(h = 0, col = 'firebrick', lty = 2)
+    }
+  }
+  dev.off()
+}
+resumo_residuos <- do.call(rbind, lapply(names(residuos), function(nome) {
+  do.call(rbind, lapply(names(residuos[[nome]]), function(tipo) {
+    x <- residuos[[nome]][[tipo]]
+    data.frame(modelo = nome, residuo = tipo, minimo = min(x),
+               q1 = unname(quantile(x, .25)), mediana = median(x), media = mean(x),
+               q3 = unname(quantile(x, .75)), maximo = max(x))
+  }))
+}))
+influencia <- do.call(rbind, influencia)
+
+# Las mismas seis franjas de la simulación: [1,5], (5,10], ..., (25,30].
+faixa <- cut(dados$distancia_m, breaks = c(1, 5, 10, 15, 20, 25, 30),
+             include.lowest = TRUE, right = TRUE)
+grupos <- do.call(rbind, lapply(levels(faixa), function(f) {
+  i <- which(faixa == f)
+  observado <- mean(dados$Y[i])
+  pl <- mean(fitted(modelos$lineal)[i])
+  pq <- mean(fitted(modelos$cuadratico)[i])
+  data.frame(franja = f, n = length(i), distancia_media = mean(dados$distancia_m[i]),
+             observada = observado, lineal = pl, cuadratico = pq,
+             diferencia_observada_lineal = observado - pl,
+             diferencia_observada_cuadratico = observado - pq)
+}))
+stopifnot(sum(grupos$n) == n)
+
+# Residuos agrupados: la escala usa varianzas Bernoulli individuales ajustadas.
+residuos_agrupados <- do.call(rbind, lapply(levels(faixa), function(f) {
+  i <- which(faixa == f)
+  do.call(rbind, lapply(names(modelos), function(nome) {
+    p <- fitted(modelos[[nome]])[i]
+    r <- dados$Y[i] - p
+    data.frame(franja = f, n = length(i), modelo = nome,
+               residuo_medio = mean(r), z = sum(r) / sqrt(sum(p * (1 - p))))
+  }))
+}))
+pearson_gl <- data.frame(modelo = names(modelos), razon = vapply(modelos, function(m)
+  sum(residuals(m, type = 'pearson')^2) / df.residual(m), numeric(1)))
+
+# Exclusiones auxiliares, sin cambiar datos ni el modelo final completo.
+cook_q <- cooks.distance(modelos$cuadratico)
+orden_cook <- order(cook_q, decreasing = TRUE)
+sensibilidad <- do.call(rbind, lapply(c(1, 10), function(k) {
+  auxiliar <- glm(Y ~ distancia_m + I(distancia_m^2), data = dados[-orden_cook[seq_len(k)], ],
+                  family = binomial(link = 'logit'), na.action = na.fail)
+  stopifnot(isTRUE(auxiliar$converged))
+  prediccion <- predict(auxiliar, newdata = dados, type = 'response')
+  data.frame(excluidos = k, max_diferencia_pp = 100 * max(abs(prediccion - fitted(modelos$cuadratico))))
+}))
+coef_q <- summary(modelos$cuadratico)$coefficients
+odds_q <- data.frame(distancia_inicial = c(2, 20),
+                     odds_ratio = exp(coef(modelos$cuadratico)[2] + coef(modelos$cuadratico)[3] * (2 * c(2, 20) + 1)))
+write.csv(residuos_agrupados, file.path(diretorio, 'ejercicio_01_residuos_agrupados.csv'), row.names = FALSE)
+write.csv(sensibilidad, file.path(diretorio, 'ejercicio_01_sensibilidad.csv'), row.names = FALSE)
+write.csv(pearson_gl, file.path(diretorio, 'ejercicio_01_pearson_gl.csv'), row.names = FALSE)
+png(file.path(diretorio, 'ejercicio_01_residuos_agrupados.png'), width = 1500, height = 950, res = 150)
+par(mar = c(5, 4.5, 2, 1))
+plot(c(0.5, 6.5), range(c(-2, 2, residuos_agrupados$z)) * 1.1, type = 'n', xaxt = 'n',
+     xlab = 'Franja de distancia (m)', ylab = 'Residuo agrupado estandarizado',
+     main = 'Residuos agrupados por franja')
+axis(1, at = 1:6, labels = levels(faixa))
+abline(h = 0, lwd = 1.5); abline(h = c(-2, 2), lty = 2, col = 'grey45')
+for (j in seq_along(modelos)) {
+  nome <- names(modelos)[j]
+  points((1:6) + c(-0.08, 0.08)[j], residuos_agrupados$z[residuos_agrupados$modelo == nome],
+         pch = c(17, 16)[j], col = c('#B33C32', '#1765A3')[j], cex = 1.25)
+}
+legend('topright', c('Lineal', 'Cuadrático', 'Referencias ±2'),
+       col = c('#B33C32', '#1765A3', 'grey45'), pch = c(17, 16, NA),
+       lty = c(NA, NA, 2), bty = 'n')
+dev.off()
+
+# El gráfico compara proporciones y medias calculadas en cada franja.
+png(file.path(diretorio, 'ejercicio_01_diagnostico_franjas.png'), width = 1500, height = 950, res = 150)
+par(mar = c(5, 4.5, 1.5, 1))
+matplot(grupos$distancia_media, grupos[c('observada', 'lineal', 'cuadratico')],
+        type = 'b', pch = c(16, 17, 15), lty = c(1, 2, 3), lwd = 2,
+        col = c('black', '#B33C32', '#1765A3'), ylim = c(0, 1),
+        xlab = 'Distancia media en cada franja (m)', ylab = 'Proporción de recepción')
+legend('topright', c('Observada', 'Modelo lineal', 'Modelo cuadrático'),
+       col = c('black', '#B33C32', '#1765A3'), pch = c(16, 17, 15),
+       lty = c(1, 2, 3), lwd = 2, bty = 'n')
+dev.off()
+
+# Los umbrales 4/n y 2p/n son referencias exploratorias, no reglas de exclusión.
+write.csv(resumo_residuos, file.path(diretorio, 'ejercicio_01_diagnostico_residuos.csv'), row.names = FALSE)
+write.csv(grupos, file.path(diretorio, 'ejercicio_01_diagnostico_franjas.csv'), row.names = FALSE)
+write.csv(influencia, file.path(diretorio, 'ejercicio_01_diagnostico_influencia.csv'), row.names = FALSE)
+resumo <- capture.output({
+  cat('Convergencia y avisos:\n')
+  for (nome in names(ajustes)) cat(nome, ': convergencia = ', ajustes[[nome]]$modelo$converged,
+    '; avisos = ', if (length(ajustes[[nome]]$avisos)) paste(ajustes[[nome]]$avisos, collapse = ' | ') else 'ninguno', '\n', sep = '')
+  cat('\nComparación de deviances (prueba de razón de verosimilitudes):\n')
+  print(comparacao, digits = 10)
+  cat('Valor p numérico:', format(comparacao[['Pr(>Chi)']][2], digits = 10), '\n')
+  cat('\nDiferencias absolutas en probabilidades ajustadas para los 30000 paquetes:\n')
+  print(medidas_diferenca, digits = 10)
+  cat('\nResúmenes numéricos de residuos:\n')
+  print(resumo_residuos, row.names = FALSE, digits = 8)
+  cat('\nProporciones por franja:\n')
+  print(grupos, row.names = FALSE, digits = 8)
+  cat('\nResiduos agrupados estandarizados:\n'); print(residuos_agrupados, row.names = FALSE, digits = 8)
+  cat('\nPearson al cuadrado / grados de libertad:\n'); print(pearson_gl, row.names = FALSE, digits = 8)
+  cat('\nSensibilidad, variación máxima en puntos porcentuales:\n'); print(sensibilidad, row.names = FALSE, digits = 8)
+  cat('\nCoeficientes cuadráticos y errores estándar:\n'); print(coef_q, digits = 8)
+  cat('\nOdds ratio por metro en distancias ilustrativas:\n'); print(odds_q, row.names = FALSE, digits = 8)
+  cat('\nInfluencia (umbrales orientativos):\n')
+  print(influencia, row.names = FALSE, digits = 8)
+})
+resumo <- trimws(resumo, which = 'right')
+writeLines(resumo, file.path(diretorio, 'ejercicio_01_diagnostico_resumen.txt'))
+cat(paste(resumo, collapse = '\n'), '\n')
+
+```
+
+## Ejercicio 2 {.unnumbered}
+
+### 1. `ejercicio_02.R` {.unnumbered}
+
+```{.r}
+# Ejecutar desde la raíz con Rscript practicas/practica_02/ejercicio_02.R
+# Ejemplo hipotético independiente del ejercicio 1. El orden fija el signo de z.
+observadas <- matrix(c(40, 60, 60, 40), nrow = 2, byrow = TRUE,
+                     dimnames = list(c("20 m", "10 m"), c("Recibidos", "Perdidos")))
+totales <- rowSums(observadas)
+proporciones <- observadas[, "Recibidos"] / totales
+combinada <- sum(observadas[, "Recibidos"]) / sum(totales)
+error <- sqrt(combinada * (1 - combinada) * sum(1 / totales))
+z <- (proporciones[1] - proporciones[2]) / error
+
+# Bajo la hipótesis nula, cada fila comparte las mismas probabilidades.
+esperadas <- outer(totales, c(Recibidos = combinada, Perdidos = 1 - combinada))
+g2 <- 2 * sum(observadas * log(observadas / esperadas))
+pearson <- chisq.test(observadas, correct = FALSE)
+inversa <- observadas[2:1, ]
+z_inversa <- (proporciones[2] - proporciones[1]) / error
+g2_inversa <- 2 * sum(inversa * log(inversa / esperadas[2:1, ]))
+stopifnot(isTRUE(all.equal(esperadas, pearson$expected)),
+          isTRUE(all.equal(unname(z^2), unname(pearson$statistic))),
+          z_inversa == -z, isTRUE(all.equal(g2, g2_inversa)))
+
+salida <- capture.output({
+  cat("Frecuencias observadas\n")
+  print(observadas)
+  cat("\nFrecuencias esperadas bajo H0\n")
+  print(esperadas)
+  cat(sprintf("\nProporción combinada = %.2f\n", combinada))
+  cat(sprintf("Error estándar = %.5f (%.2f puntos porcentuales)\n", error, 100 * error))
+  cat(sprintf("z = %.4f, z² = %.0f\n", z, z^2))
+  cat(sprintf("X² de Pearson sin corrección = %.0f\n", pearson$statistic))
+  cat(sprintf("G² = %.4f\n", g2))
+  cat(sprintf("Orden inverso (10 m, 20 m)\nz = %.4f, G² = %.4f\n", z_inversa, g2_inversa))
+})
+writeLines(salida, "practicas/practica_02/resultados/ejercicio_02.txt")
+writeLines(salida)
+
+```
+
+## Ejercicio 3 {.unnumbered}
+
+### 1. `ejercicio_03.R` {.unnumbered}
+
+```{.r}
+# Ejecutar desde la raíz: Rscript practicas/practica_02/ejercicio_03.R
+# Ejemplo numérico construido, independiente de las simulaciones anteriores.
+# Cada fila agrega minutos independientes con la misma tasa de envío de paquetes.
+datos <- data.frame(
+  lejos = c(0, 0, 1, 1),
+  congestion_alta = c(0, 1, 0, 1),
+  minutos = c(90, 10, 10, 90),
+  perdidos = c(90, 30, 20, 540)
+)
+datos$tasa <- datos$perdidos / datos$minutos
+crudo <- glm(perdidos ~ lejos + offset(log(minutos)),
+             family = poisson(link = "log"), data = datos)
+ajustado <- glm(perdidos ~ lejos + congestion_alta + offset(log(minutos)),
+                family = poisson(link = "log"), data = datos)
+razones <- c(cruda = unname(exp(coef(crudo)["lejos"])),
+             ajustada = unname(exp(coef(ajustado)["lejos"])))
+stopifnot(crudo$converged, ajustado$converged,
+          isTRUE(all.equal(razones[["cruda"]], 14 / 3, tolerance = 1e-7)),
+          isTRUE(all.equal(razones[["ajustada"]], 2, tolerance = 1e-7)))
+salida <- capture.output({
+  cat("Ejemplo construido de confusión en regresión de Poisson\n")
+  print(datos, row.names = FALSE)
+  cat("\nTasas agregadas por distancia:\n")
+  totales <- aggregate(cbind(perdidos, minutos) ~ lejos, datos, sum)
+  totales$tasa <- totales$perdidos / totales$minutos
+  print(totales, row.names = FALSE)
+  cat("\nRazones de tasas:\n")
+  print(razones)
+  cat("\nCoeficientes del modelo ajustado:\n")
+  print(coef(ajustado))
+  cat("\nDatos ilustrativos construidos; sin inferencia sobre una red real.\n")
+})
+salida <- trimws(salida, which = "right")
+write.csv(datos, "practicas/practica_02/resultados/ejercicio_03_datos.csv",
+          row.names = FALSE)
+writeLines(salida, "practicas/practica_02/resultados/ejercicio_03.txt")
+cat(paste(salida, collapse = "\n"), "\n")
+
+```
+
+## Ejercicio 4 {.unnumbered}
+
+### 1. `ejercicio_04.R` {.unnumbered}
+
+```{.r}
+# Ejercicio 4 de la práctica 2: paradoja de Monty Hall (logística vs. LDA).
+# Ejecutar desde la raíz: Rscript practicas/practica_02/ejercicio_04.R
+
+# --- INICIO CODIGO ---
+library(MASS)
+set.seed(20261229)
+n <- 30000L
+# 1. Simulación vectorizada de las reglas clásicas de Monty Hall
+premio <- sample(1:3, n, replace = TRUE)
+eleccion_inicial <- sample(1:3, n, replace = TRUE)
+puerta_abierta <- integer(n)
+acierto <- eleccion_inicial == premio
+# Si falla, solo queda una puerta vacía; si acierta, abre una al azar.
+puerta_abierta[!acierto] <- 6L - premio[!acierto] -
+  eleccion_inicial[!acierto]
+desp <- sample(c(1L, 2L), sum(acierto), replace = TRUE)
+puerta_abierta[acierto] <- ((premio[acierto] - 1L + desp) %% 3L) + 1L
+
+# X: 0 = mantener, 1 = cambiar (prob. 0,5); Y: 0 = derrota, 1 = victoria
+X <- rbinom(n, size = 1L, prob = 0.5)
+eleccion_final <- ifelse(X == 1L, 6L - eleccion_inicial - puerta_abierta,
+                         eleccion_inicial)
+Y <- as.integer(eleccion_final == premio)
+datos <- data.frame(premio, eleccion_inicial, puerta_abierta,
+                    X, eleccion_final, Y)
+
+# Comprobación estricta de las reglas del juego y codificación
+stopifnot(
+  nrow(datos) == n, all(premio %in% 1:3), all(eleccion_inicial %in% 1:3),
+  all(puerta_abierta %in% 1:3), all(eleccion_final %in% 1:3),
+  all(puerta_abierta != eleccion_inicial), all(puerta_abierta != premio),
+  all(eleccion_final != puerta_abierta),
+  all(eleccion_final[X == 0L] == eleccion_inicial[X == 0L]),
+  all(eleccion_final[X == 1L] != eleccion_inicial[X == 1L]),
+  all(X %in% c(0L, 1L)), all(Y %in% c(0L, 1L))
+)
+
+# 2. Ajuste de los modelos usando únicamente X como predictora
+avisos_log <- character()
+mod_log <- withCallingHandlers(
+  glm(Y ~ X, data = datos, family = binomial("logit"), na.action = na.fail),
+  warning = function(w) {
+    avisos_log <<- c(avisos_log, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  }
+)
+stopifnot(isTRUE(mod_log$converged))
+mod_lda <- lda(Y ~ X, data = datos)
+
+# 3. Probabilidades estimadas y clasificación aparente
+nuevos <- data.frame(X = c(0L, 1L))
+p_log <- as.numeric(predict(mod_log, newdata = nuevos, type = "response"))
+p_lda <- as.numeric(predict(mod_lda, newdata = nuevos)$posterior[, "1"])
+clase_log <- as.integer(fitted(mod_log) >= 0.5)
+clase_lda <- as.integer(as.character(predict(mod_lda)$class))
+matriz_log <- table(Observado = Y, Predicho = clase_log)
+matriz_lda <- table(Observado = Y, Predicho = clase_lda)
+exactitud_log <- mean(clase_log == Y)
+exactitud_lda <- mean(clase_lda == Y)
+# --- FIN CODIGO ---
+
+# Resúmenes descriptivos por estrategia
+rondas <- c(sum(X == 0L), sum(X == 1L))
+victorias <- c(sum(Y[X == 0L]), sum(Y[X == 1L]))
+derrotas <- rondas - victorias
+prop_victorias <- victorias / rondas
+prob_teorica <- c(1 / 3, 2 / 3)
+
+descriptivo <- data.frame(
+  estrategia = c("Mantener", "Cambiar"),
+  X = c(0L, 1L),
+  rondas = rondas,
+  victorias = victorias,
+  derrotas = derrotas,
+  proporcion_victorias = prop_victorias,
+  prob_teorica = prob_teorica
+)
+
+comparacion <- data.frame(
+  estrategia = c("Mantener", "Cambiar"),
+  X = c(0L, 1L),
+  prob_teorica = prob_teorica,
+  prob_observada = prop_victorias,
+  prob_logistica = p_log,
+  prob_lda = p_lda
+)
+
+# Comprobaciones adicionales de saturación logística
+stopifnot(
+  all(is.finite(p_log)), all(p_log >= 0 & p_log <= 1),
+  all(is.finite(p_lda)), all(p_lda >= 0 & p_lda <= 1),
+  isTRUE(all.equal(p_log, prop_victorias, tolerance = 1e-12))
+)
+
+# Estadísticos de apoyo para la interpretación
+coef_log <- summary(mod_log)$coefficients
+or_hat <- unname(exp(coef(mod_log)["X"]))
+ic_or <- unname(exp(confint.default(mod_log)["X", ]))
+rr_obs <- prop_victorias[2] / prop_victorias[1]
+var_x_y0 <- var(X[Y == 0L])
+var_x_y1 <- var(X[Y == 1L])
+# Límite asintótico de la pendiente LDA para X ~ Bernoulli:
+# mu_0 = 1/3, mu_1 = 2/3, var común = 2/9 => pendiente = (1/3)/(2/9) = 1,5
+pendiente_lda_teo <- (1 / 3) / (2 / 9)
+p_lda_teo <- plogis(c(-0.5 * pendiente_lda_teo, 0.5 * pendiente_lda_teo))
+
+# Guardar datos y resúmenes en resultados/
+directorio <- "practicas/practica_02/resultados"
+dir.create(directorio, recursive = TRUE, showWarnings = FALSE)
+write.csv(datos, file.path(directorio, "ejercicio_04_datos.csv"),
+          row.names = FALSE)
+write.csv(descriptivo,
+          file.path(directorio, "ejercicio_04_descriptivo.csv"),
+          row.names = FALSE)
+write.csv(comparacion,
+          file.path(directorio, "ejercicio_04_comparacion.csv"),
+          row.names = FALSE)
+
+salida <- capture.output({
+  cat("Ejercicio 4: paradoja de Monty Hall (logística vs. LDA)\n")
+  cat("Semilla: 20261229\n")
+  cat("Rondas simuladas:", n, "\n")
+  cat("Verificaciones de reglas y codificación: superadas\n\n")
+
+  cat("Resumen descriptivo por estrategia:\n")
+  print(descriptivo, row.names = FALSE, digits = 8)
+  cat(sprintf(
+    "\nTotal: %d victorias (%.6f), %d derrotas (%.6f)\n",
+    sum(Y), mean(Y), sum(Y == 0L), mean(Y == 0L)
+  ))
+  cat(sprintf("Razón de probabilidades observada (cambiar/mantener): %.6f\n",
+              rr_obs))
+  cat("Referencia teórica razón de probabilidades: 2.000000\n\n")
+
+  cat("Regresión logística: Y ~ X (binomial, enlace logit)\n")
+  cat("Convergencia:", mod_log$converged, "\n")
+  cat("Avisos:", if (length(avisos_log)) paste(avisos_log, collapse = " | ")
+      else "ninguno", "\n\n")
+  print(coef_log, digits = 8)
+  cat(sprintf("\nIntercepto teórico = -ln(2) = %.8f\n", -log(2)))
+  cat(sprintf("Coeficiente X teórico = ln(4) = %.8f\n", log(4)))
+  cat(sprintf("OR estimada (cambiar vs. mantener) = %.8f\n", or_hat))
+  cat(sprintf("IC 95%% Wald para OR = [%.8f, %.8f]\n", ic_or[1], ic_or[2]))
+  cat("OR teórica = 4.00000000\n")
+  cat(sprintf("Probabilidades estimadas logística: X=0 %.8f | X=1 %.8f\n\n",
+              p_log[1], p_log[2]))
+
+  cat("Análisis discriminante lineal (MASS::lda): Y ~ X\n")
+  cat("Probabilidades a priori (empíricas):\n")
+  print(mod_lda$prior, digits = 8)
+  cat("\nMedias de X por grupo Y:\n")
+  print(mod_lda$means, digits = 8)
+  cat(sprintf("\nVarianzas muestrales de X: Y=0 -> %.8f | Y=1 -> %.8f\n",
+              var_x_y0, var_x_y1))
+  cat(sprintf(
+    "Varianza teórica intragrupo (Bernoulli 1/3 o 2/3): %.8f\n", 2 / 9
+  ))
+  cat("Probabilidades posteriores estimadas LDA:\n")
+  print(predict(mod_lda, newdata = nuevos)$posterior, digits = 8)
+  cat(sprintf(
+    "Límite asintótico LDA (pendiente %.4f): X=0 %.8f | X=1 %.8f\n\n",
+    pendiente_lda_teo, p_lda_teo[1], p_lda_teo[2]
+  ))
+
+  cat("Tabla comparativa de probabilidades de victoria:\n")
+  print(comparacion, row.names = FALSE, digits = 8)
+  cat("\nMatriz de clasificación aparente (logística, umbral 0,5):\n")
+  print(matriz_log)
+  cat(sprintf("Exactitud aparente logística: %.8f\n", exactitud_log))
+  cat("\nMatriz de clasificación aparente (LDA):\n")
+  print(matriz_lda)
+  cat(sprintf("Exactitud aparente LDA: %.8f\n", exactitud_lda))
+})
+salida <- trimws(salida, which = "right")
+writeLines(salida, file.path(directorio, "ejercicio_04_resumen.txt"))
+cat(paste(salida, collapse = "\n"), "\n")
+
+```
+
+## Ejercicio 5 {.unnumbered}
+
+### 1. `ejercicio_05.R` {.unnumbered}
+
+```{.r}
+# Ejemplo construido de paradoja de Simpson. Ejecutar desde la raíz.
+library(MASS)
+tabla <- data.frame(metodo = c(0,1,0,1), congestion = c(0,0,1,1),
+                    recibidos = c(72,9,1,27), perdidos = c(18,1,9,63))
+datos <- do.call(rbind, lapply(seq_len(nrow(tabla)), function(i) {
+  r <- tabla[i, ]
+  data.frame(metodo = r$metodo, congestion = r$congestion,
+             Y = c(rep(1L, r$recibidos), rep(0L, r$perdidos)))
+}))
+agregado <- aggregate(cbind(recibidos, perdidos) ~ metodo, tabla, sum)
+tabla$proporcion <- tabla$recibidos / (tabla$recibidos + tabla$perdidos)
+agregado$proporcion <- agregado$recibidos / (agregado$recibidos + agregado$perdidos)
+# La logística aditiva estima una asociación común en escala de odds.
+
+crudo <- glm(Y ~ metodo, data = datos, family = binomial())
+ajustado <- glm(Y ~ metodo + congestion, data = datos, family = binomial())
+lda_cruda <- MASS::lda(Y ~ metodo, data = datos)
+lda <- MASS::lda(Y ~ metodo + congestion, data = datos)
+combinaciones <- expand.grid(metodo = 0:1, congestion = 0:1)
+comparacion <- cbind(combinaciones,
+  logistica = predict(ajustado, combinaciones, type = 'response'),
+  lda = predict(lda, combinaciones)$posterior[, '1'])
+stopifnot(all(tabla$proporcion[c(2,4)] > tabla$proporcion[c(1,3)]),
+          agregado$proporcion[2] < agregado$proporcion[1],
+          crudo$converged, ajustado$converged)
+salida <- capture.output({
+  print(tabla); print(agregado)
+  cat('\nLogística sin ajustar:\n'); print(coef(summary(crudo)))
+  cat('\nLogística ajustada:\n'); print(coef(summary(ajustado)))
+  cat('\nOR cruda y ajustada:\n'); print(exp(c(cruda=coef(crudo)['metodo'], ajustada=coef(ajustado)['metodo'])))
+  cat('\nOR por estrato:\n'); print(with(tabla, (recibidos[c(2,4)]/perdidos[c(2,4)])/(recibidos[c(1,3)]/perdidos[c(1,3)])))
+  cat('\nIC 95% Wald OR ajustada:\n'); print(exp(confint.default(ajustado)['metodo', ]))
+  cat('\nLDA sin ajustar:\n'); print(lda_cruda$scaling); print(predict(lda_cruda, data.frame(metodo=0:1))$posterior)
+  cat('\nLDA ajustada coeficientes:\n'); print(lda$scaling)
+  cat('\nLDA probabilidades a priori:\n'); print(lda$prior)
+  cat('\nProbabilidades previstas:\n'); print(comparacion)
+})
+writeLines(trimws(salida, which='right'), 'practicas/practica_02/resultados/ejercicio_05.txt')
+writeLines(salida)
+
+```
+
+## Ejercicio 6 {.unnumbered}
+
+### 1. `ejercicio_06.R` {.unnumbered}
+
+```{.r}
+# Ejercicio 6 de la práctica 2: tamaño de muestra para dos proporciones.
+# Ejecutar desde la raíz: Rscript practicas/practica_02/ejercicio_06.R
+# Los valores 0,40 y 0,60 son hipótesis de planificación, no datos reales.
+
+# --- INICIO CODIGO ---
+# Parámetros de planificación (dos grupos independientes, igual tamaño)
+# Proporción hipotética con reducción del estrés en cada grupo:
+p_comparacion <- 0.40   # grupo de comparación
+p_lectura <- 0.60       # grupo de lectura
+alfa <- 0.05            # nivel de significación (contraste bilateral)
+potencia <- 0.80
+perdidas <- 0.10        # pérdidas previstas (hipótesis de planificación)
+
+stopifnot(all(c(p_comparacion, p_lectura) > 0),
+          all(c(p_comparacion, p_lectura) < 1),
+          p_comparacion != p_lectura,
+          alfa > 0, alfa < 1, potencia > alfa, potencia < 1,
+          perdidas >= 0, perdidas < 1)
+
+# 1. Tamaño por grupo con datos completos (aproximación normal)
+calculo <- power.prop.test(p1 = p_comparacion, p2 = p_lectura,
+                           sig.level = alfa, power = potencia,
+                           alternative = "two.sided")
+n_exacto <- calculo$n
+n_grupo <- ceiling(n_exacto)
+n_total <- 2 * n_grupo
+
+# 2. Potencia efectiva tras redondear (y con un participante menos)
+potencia_redondeada <- power.prop.test(n = n_grupo, p1 = p_comparacion,
+                                       p2 = p_lectura, sig.level = alfa,
+                                       alternative = "two.sided")$power
+potencia_menos_uno <- power.prop.test(n = n_grupo - 1, p1 = p_comparacion,
+                                      p2 = p_lectura, sig.level = alfa,
+                                      alternative = "two.sided")$power
+
+# 3. Reclutamiento con pérdidas: reclutados * (1 - pérdidas) >= n_grupo
+reclutar_grupo <- ceiling(n_grupo / (1 - perdidas))
+reclutar_total <- 2 * reclutar_grupo
+completos_esperados <- reclutar_grupo * (1 - perdidas)
+# Odds ratio implícita en las proporciones de planificación
+or_planificada <- (p_lectura / (1 - p_lectura)) /
+  (p_comparacion / (1 - p_comparacion))
+
+stopifnot(isTRUE(all.equal(n_exacto, 96.92364, tolerance = 1e-6)),
+          n_grupo == 97, n_total == 194,
+          potencia_redondeada >= potencia, potencia_menos_uno < potencia,
+          reclutar_grupo == 108, reclutar_total == 216,
+          completos_esperados >= n_grupo,
+          isTRUE(all.equal(or_planificada, 2.25)))
+# --- FIN CODIGO ---
+
+directorio <- "practicas/practica_02/resultados"
+dir.create(directorio, recursive = TRUE, showWarnings = FALSE)
+salida <- capture.output({
+  cat("Ejercicio 6: tamaño de muestra para comparar dos proporciones\n")
+  cat("Valores hipotéticos de planificación; no proceden de datos reales.\n\n")
+  cat(sprintf("p comparación = %.2f | p lectura = %.2f | diferencia = %.2f\n",
+              p_comparacion, p_lectura, p_lectura - p_comparacion))
+  cat(sprintf("OR planificada (lectura vs. comparación) = %.4f\n", or_planificada))
+  cat(sprintf("alfa = %.2f (bilateral) | potencia objetivo = %.2f\n\n",
+              alfa, potencia))
+  print(calculo)
+  cat(sprintf("\nn exacto por grupo = %.5f\n", n_exacto))
+  cat(sprintf("n por grupo redondeado = %d | total con datos completos = %d\n",
+              n_grupo, n_total))
+  cat(sprintf("Potencia con n = %d por grupo: %.5f\n", n_grupo,
+              potencia_redondeada))
+  cat(sprintf("Potencia con n = %d por grupo: %.5f (inferior al objetivo)\n",
+              n_grupo - 1L, potencia_menos_uno))
+  cat(sprintf("\nPérdidas previstas = %.0f %%\n", 100 * perdidas))
+  cat(sprintf("Reclutar por grupo = ceiling(%d / %.2f) = %d | total = %d\n",
+              n_grupo, 1 - perdidas, reclutar_grupo, reclutar_total))
+  cat(sprintf("Completos esperados por grupo = %.1f (>= %d)\n",
+              completos_esperados, n_grupo))
+  cat("Verificaciones de entradas, redondeo y potencia: superadas\n")
+})
+salida <- trimws(salida, which = "right")
+writeLines(salida, file.path(directorio, "ejercicio_06.txt"))
+cat(paste(salida, collapse = "\n"), "\n")
+
+```

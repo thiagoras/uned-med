@@ -7,7 +7,7 @@ Repositorio de trabajo de la asignatura Modelado Estadístico de Datos, curso 20
 - `practicas/practica_01/enunciado.pdf`: enunciado de la práctica.
 - `practicas/practica_01/practica_01.qmd`: documento principal; `secciones/` contiene una sección por ejercicio.
 - `practicas/practica_01/ejercicio_*.R`: scripts y pruebas; `resultados/`: salidas y figuras; `ia/`: documentación académica de IA.
-- `practicas/practica_02/`: enunciado, documento Quarto y secciones por ejercicio. Los ejercicios 1 a 4 están desarrollados y los ejercicios 5 y 6 están pendientes.
+- `practicas/practica_02/`: enunciado, documento Quarto y secciones por ejercicio. Los seis ejercicios están desarrollados; la revisión personal y las transcripciones señaladas están pendientes.
 - `materiales_originales/` dentro de cada práctica: copias de los enunciados con sus nombres originales. `enunciado.pdf` es la copia de referencia de trabajo.
 - `practicas/practica_01/entrega/resultado.pdf`: PDF conservado de la carpeta original del estudiante; su presencia no acredita que se haya enviado.
 - `apuntes/`, `ejemplos/`, `examenes/`: materiales complementarios.
@@ -17,7 +17,7 @@ Repositorio de trabajo de la asignatura Modelado Estadístico de Datos, curso 20
 
 R, Quarto, una distribución LaTeX con pdfLaTeX y Git. Versiones verificadas en este entorno: Ubuntu 24.04.5 x86_64, R 4.3.3, Git 2.43.0, Quarto 1.11.9, Pandoc 3.10.0 incluido en Quarto, TinyTeX 2026.12 / TeX Live 2026 y VS Code 1.131.0 con la extensión Quarto 1.140.0. Se necesitan los paquetes R `knitr` 1.45 y `rmarkdown` 2.25 para compilar; `MASS` 7.3-60.0.1 y `car` 3.1-2 están disponibles para los ejercicios que los requieran. El ejercicio 1 solo utiliza funciones de R base.
 
-Para PDF se usa pdfLaTeX, Babel con sus datos de español y los paquetes LaTeX requeridos por Quarto. Se desactiva la instalación automática de paquetes: si falta alguno, instalarlo mediante el administrador de la distribución LaTeX y consultar el error. En este entorno se utiliza `\\babelprovide` porque no está instalado `spanish.ldf`; el PDF emplea español a través de Babel y etiquetas de referencias en español. La configuración interna de Pandoc usa `lang: en` para evitar solicitar ese archivo; el HTML usa `lang: es`.
+Para el PDF de la práctica 1 se usa pdfLaTeX; para la práctica 2 se usa XeLaTeX. Ambos requieren Babel con sus datos de español y los paquetes LaTeX requeridos por Quarto. Se desactiva la instalación automática de paquetes: si falta alguno, instalarlo mediante el administrador de la distribución LaTeX y consultar el error. En este entorno se utiliza `\\babelprovide` porque no está instalado `spanish.ldf`; el PDF emplea español a través de Babel y etiquetas de referencias en español. La configuración interna de Pandoc usa `lang: en` para evitar solicitar ese archivo; el HTML usa `lang: es`.
 
 ## Uso y reproducibilidad
 
@@ -60,15 +60,17 @@ Rscript practicas/practica_02/ejercicio_01_modelo_quadratico.R
 Rscript practicas/practica_02/ejercicio_01_diagnostico.R
 ```
 
-El segundo script necesita los datos del primero; el tercero utiliza además las salidas del segundo, y el cuarto comprueba los coeficientes de ambos ajustes. Los ejercicios 2, 3 y 4 son independientes. Para reproducirlos desde la raíz, se pueden ejecutar los siguientes comandos. El ejercicio 4 requiere el paquete R `MASS`.
+El segundo script necesita los datos del primero; el tercero utiliza además las salidas del segundo, y el cuarto comprueba los coeficientes de ambos ajustes. Los ejercicios 2 a 6 son independientes. Para reproducirlos desde la raíz, se pueden ejecutar los siguientes comandos. Los ejercicios 4 y 5 requieren el paquete R `MASS`.
 
 ```sh
 Rscript practicas/practica_02/ejercicio_02.R
 Rscript practicas/practica_02/ejercicio_03.R
 Rscript practicas/practica_02/ejercicio_04.R
+Rscript practicas/practica_02/ejercicio_05.R
+Rscript practicas/practica_02/ejercicio_06.R
 ```
 
-El anexo de IA de la práctica 2 se genera en HTML con los comandos siguientes. Incluye los registros de los cuatro ejercicios, las revisiones y la identificación de las transcripciones pendientes.
+El informe de la práctica 2 incorpora el resumen de IA, el código completo y los diálogos disponibles. Para PDF se requiere XeLaTeX y las fuentes DejaVu; se usa `listings` para dividir visualmente líneas extensas. El anexo independiente también puede generarse en HTML con los comandos siguientes.
 
 ```sh
 quarto render practicas/practica_02/anexo_ia.qmd --to html

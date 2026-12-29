@@ -1,0 +1,843 @@
+# Anexo de inteligencia artificial {.unnumbered}
+
+Los diálogos se reproducen en su idioma original. Los registros identifican qué contenido es una síntesis y qué transcripciones faltan; la revisión del estudiante sigue pendiente cuando así se indica.
+
+## Ejercicio 1 {.unnumbered}
+
+{{< include ia/ejercicio_01.md >}}
+
+{{< include ia/prompt_revision_antigravity.md >}}
+
+```{=latex}
+\lstset{basicstyle=\fontspec{DejaVu Sans}}
+```
+
+{{< include ia/revision_antigravity.qmd >}}
+
+```{=latex}
+\lstset{basicstyle=\ttfamily}
+```
+
+## Ejercicio 2 {.unnumbered}
+
+{{< include ia/ejercicio_02.md >}}
+
+## Ejercicio 3 {.unnumbered}
+
+{{< include ia/ejercicio_03.md >}}
+
+## Ejercicio 4 {.unnumbered}
+
+{{< include ia/ejercicio_04.md >}}
+
+## Ejercicio 5 {.unnumbered}
+
+{{< include ia/ejercicio_05.md >}}
+
+### Revisión 1: solicitud literal {.unnumbered}
+
+````text
+Responda sem executar ferramentas, comandos, leituras de arquivos ou pesquisas. Avalie somente o material fornecido. Se faltar evidência necessária, solicite-a. Comece a resposta com AGY_OK.
+Revise a inversão de Simpson, modelos, hipóteses, conclusão, correspondência e rubrica. Veredito literal APROVADO — sem correções obrigatórias pendentes, CORREÇÕES NECESSÁRIAS ou EVIDÊNCIA INSUFICIENTE. Enunciado: ¿Se puede utilizar regresión logística y análisis discriminante para explicar la paradoja de Simpson? ¿Qué técnica es mejor? Incluir código. Rúbrica: código hasta 1 punto, interpretación hasta 1 punto.
+
+ARQUIVO ejercicio_05.R
+1: # Ejemplo construido de paradoja de Simpson. Ejecutar desde la raíz.
+2: library(MASS)
+3: tabla <- data.frame(metodo = c(0,1,0,1), congestion = c(0,0,1,1),
+4:                     recibidos = c(72,9,1,27), perdidos = c(18,1,9,63))
+5: datos <- do.call(rbind, lapply(seq_len(nrow(tabla)), function(i) {
+6:   r <- tabla[i, ]
+7:   data.frame(metodo = r$metodo, congestion = r$congestion,
+8:              Y = c(rep(1L, r$recibidos), rep(0L, r$perdidos)))
+9: }))
+10: agregado <- aggregate(cbind(recibidos, perdidos) ~ metodo, tabla, sum)
+11: tabla$proporcion <- tabla$recibidos / (tabla$recibidos + tabla$perdidos)
+12: agregado$proporcion <- agregado$recibidos / (agregado$recibidos + agregado$perdidos)
+13: # Modelos con interacción permiten contrastar la asociación dentro de cada estrato.
+14: 
+15: crudo <- glm(Y ~ metodo, data = datos, family = binomial())
+16: ajustado <- glm(Y ~ metodo + congestion, data = datos, family = binomial())
+17: lda <- MASS::lda(Y ~ metodo + congestion, data = datos)
+18: combinaciones <- expand.grid(metodo = 0:1, congestion = 0:1)
+19: comparacion <- cbind(combinaciones,
+20:   logistica = predict(ajustado, combinaciones, type = 'response'),
+21:   lda = predict(lda, combinaciones)$posterior[, '1'])
+22: stopifnot(all(tabla$proporcion[c(2,4)] > tabla$proporcion[c(1,3)]),
+23:           agregado$proporcion[2] < agregado$proporcion[1],
+24:           crudo$converged, ajustado$converged)
+25: salida <- capture.output({
+26:   print(tabla); print(agregado)
+27:   cat('\nLogística sin ajustar:\n'); print(coef(summary(crudo)))
+28:   cat('\nLogística ajustada:\n'); print(coef(summary(ajustado)))
+29:   cat('\nOR cruda y ajustada:\n'); print(exp(c(cruda=coef(crudo)['metodo'], ajustada=coef(ajustado)['metodo'])))
+30:   cat('\nLDA probabilidades a priori:\n'); print(lda$prior)
+31:   cat('\nProbabilidades previstas:\n'); print(comparacion)
+32: })
+33: writeLines(trimws(salida, which='right'), 'practicas/practica_02/resultados/ejercicio_05.txt')
+34: writeLines(salida)
+
+ARQUIVO resultados/ejercicio_05.txt
+1:   metodo congestion recibidos perdidos proporcion
+2: 1      0          0        72       18        0.8
+3: 2      1          0         9        1        0.9
+4: 3      0          1         1        9        0.1
+5: 4      1          1        27       63        0.3
+6:   metodo recibidos perdidos proporcion
+7: 1      0        73       27       0.73
+8: 2      1        36       64       0.36
+9: 
+10: Logística sin ajustar:
+11:               Estimate Std. Error   z value     Pr(>|z|)
+12: (Intercept)  0.9946226  0.2252456  4.415724 1.006723e-05
+13: metodo      -1.5699867  0.3068198 -5.116968 3.104870e-07
+14: 
+15: Logística ajustada:
+16:              Estimate Std. Error   z value     Pr(>|z|)
+17: (Intercept)  1.370639  0.2585875  5.300485 1.154956e-07
+18: metodo       1.108264  0.7673107  1.444349 1.486408e-01
+19: congestion  -3.338214  0.7692679 -4.339469 1.428276e-05
+20: 
+21: OR cruda y ajustada:
+22:    cruda.metodo ajustada.metodo
+23:       0.2080479       3.0290966
+24: 
+25: LDA probabilidades a priori:
+26:     0     1
+27: 0.455 0.545
+28: 
+29: Probabilidades previstas:
+30:   metodo congestion logistica       lda
+31: 1      0          0 0.7974834 0.8406142
+32: 2      1          0 0.9226496 0.9246921
+33: 3      0          1 0.1226496 0.1192904
+34: 4      1          1 0.2974834 0.2397417
+
+ARQUIVO secciones/ejercicio_05.qmd
+1: # Ejercicio 5
+2: 
+3: Se construyó un ejemplo hipotético de recepción Wi-Fi con dos métodos ($M=0,1$) y congestión baja ($C=0$) o alta ($C=1$). Las frecuencias son datos construidos, no mediciones reales. Las tasas de recepción son:
+4: 
+5: | Congestión | Método 0 | Método 1 |
+6: |:---|---:|---:|
+7: | Baja | 72/90 = 80 % | 9/10 = 90 % |
+8: | Alta | 1/10 = 10 % | 27/90 = 30 % |
+9: | Total | 73/100 = 73 % | 36/100 = 36 % |
+10: 
+11: Dentro de cada estrato el método 1 tiene mayor recepción, pero en el total presenta menor recepción. El método 1 concentra 90 de 100 paquetes en congestión alta, frente a 10 de 100 del método 0. La congestión está asociada con el método y con la recepción: la mezcla de estratos explica la inversión. El ejemplo describe asociaciones, sin establecer causalidad ni representar una red real.
+12: 
+13: ```{r}
+14: #| echo: false
+15: #| output: asis
+16: cat('```{.r}\n', paste(readLines('ejercicio_05.R'), collapse='\n'), '\n```\n', sep='')
+17: ```
+18: 
+19: La logística sin ajustar estima OR=0,208 para método 1 frente a 0. Al incluir congestión, la OR ajustada es 3,029. El modelo aditivo supone una OR común entre estratos en escala logit; los datos construidos no hacen idénticas sus OR (2,25 y 3,86), por lo que la estimación es una asociación común aproximada. La independencia entre paquetes es una hipótesis del ajuste, y en redes reales puede no cumplirse.
+20: 
+21: La LDA con $Y$ como grupo y método y congestión como predictores usa probabilidades a priori empíricas 0,455 para pérdida y 0,545 para recepción. Sus predictores binarios no cumplen la normalidad gaussiana intragrupo, aunque el ajuste es ejecutable. Para (método, congestión) = (0,0), (1,0), (0,1), (1,1), las probabilidades de recepción estimadas son 0,8406, 0,9247, 0,1193 y 0,2397; las de la logística ajustada son 0,7975, 0,9226, 0,1226 y 0,2975.
+22: 
+23: Ambos métodos muestran asociaciones condicionadas y pueden ilustrar la inversión. Para interpretar la asociación ajustada de una respuesta binaria, la regresión logística resulta más adecuada aquí, pues no exige normalidad de predictores y permite comparar modelos sin y con congestión. No obstante, sus hipótesis y la posible interacción deben evaluarse. La explicación de la paradoja proviene de las frecuencias y la mezcla de estratos, no de un efecto causal demostrado por los modelos.
+
+````
+
+### Revisión 1: respuesta literal {.unnumbered}
+
+````text
+AGY_OK
+
+**Veredito:** CORREÇÕES NECESSÁRIAS
+
+---
+
+### 1. Inversão de Simpson
+- **Verificação numérica: correta.**
+  - Congestão baixa ($C=0$): Método 1 = $9/10 = 90\%$ vs. Método 0 = $72/90 = 80\%$ ($\text{OR} = 2{,}25$).
+  - Congestão alta ($C=1$): Método 1 = $27/90 = 30\%$ vs. Método 0 = $1/10 = 10\%$ ($\text{OR} = 27/7 \approx 3{,}86$).
+  - Agregado: Método 1 = $36/100 = 36\%$ vs. Método 0 = $73/100 = 73\%$ ($\text{OR} = 243/1168 \approx 0{,}208$).
+- **Mecanismo e cautela causal: corretos.** O texto identifica adequadamente o desbalanceamento entre estratos ($90/100$ pacotes do Método 1 em congestão alta vs. $10/100$ do Método 0), a associação da congestão com método e recepção, o caráter hipotético dos dados e a ausência de inferência causal.
+
+---
+
+### 2. Modelos
+- **Regressão logística:**
+  - O contraste entre modelo bruto (`Y ~ metodo`) e ajustado (`Y ~ metodo + congestion`) está bem formulado e reproduz a inversão pontual da OR ($0{,}208 \to 3{,}029$).
+  - **Omissão relevante na interpretação:** em `resultados/ejercicio_05.txt` (linha 18), o coeficiente ajustado de `metodo` apresenta `Estimate = 1.108`, `Std. Error = 0.767`, `z = 1.444` e **`Pr(>|z|) = 0.1486`** (não significativo a 5%; o IC 95% de Wald para a OR, aproximadamente $[0{,}67;\, 13{,}63]$, inclui $1$). Essa perda de precisão decorre da forte colinearidade entre `metodo` e `congestion` e das células pequenas ($n=10$). O `.qmd` reporta `OR = 3,029` sem mencionar a incerteza nem a não significância estatística.
+  - **Modelo com interação ausente:** `ejercicio_05.R` (linha 13) afirma `# Modelos con interacción permiten contrastar la asociación dentro de cada estrato.`, mas nenhum modelo `Y ~ metodo * congestion` é ajustado ou comparado (por exemplo, via teste de razão de verossimilhanças `anova(ajustado, interaccion, test = "Chisq")`), deixando o comentário órfão.
+- **Análise discriminante linear (LDA):**
+  - **Comparação assimétrica (lacuna importante):** o script ajusta apenas a LDA com congestão (`MASS::lda(Y ~ metodo + congestion)`), sem ajustar a LDA sem congestão (`MASS::lda(Y ~ metodo)`) e sem imprimir os coeficientes discriminantes (`lda$scaling`). Assim, a inversão de sinal/direção na LDA não é efetivamente demonstrada no código nem nos resultados, embora o texto diga que ambos os métodos ilustram a inversão.
+  - **Ajuste empírico (ponto útil não explorado):** para `(0,0)` e `(1,1)` (os estratos com $n=90$), a logística aproxima bem as taxas empíricas ($0{,}7975$ vs. $0{,}80$; $0{,}2975$ vs. $0{,}30$), enquanto a LDA apresenta desvios maiores ($0{,}8406$ vs. $0{,}80$; $0{,}2397$ vs. $0{,}30$), evidenciando na prática o impacto da violação das hipóteses da LDA.
+
+---
+
+### 3. Hipóteses
+- **Regressão logística:** corretamente menciona independência entre pacotes e a suposição de OR comum no modelo aditivo (sem interação). Falta apenas indicar o contraste formal de interação se quiser sustentar que o modelo aditivo é aceitável para estes dados.
+- **LDA:** corretamente aponta a violação da normalidade intragrupo devido aos preditores binários, mas **omite a hipótese de igualdade das matrizes de covariância intragrupo (homocedasticidade)** — pressuposto essencial da LDA (além da independência das observações).
+
+---
+
+### 4. Conclusão
+- A conclusão geral responde às duas perguntas do enunciado (ambos os métodos captam associações condicionadas; a regressão logística é mais adequada aqui; a explicação causal não decorre dos modelos).
+- **Correção necessária na justificativa (`secciones/ejercicio_05.qmd`, linha 23):** a frase *"pues no exige normalidad de predictores y permite comparar modelos sin y con congestión"* é **imprecisa**, pois dá a entender que a LDA não permitiria comparar modelos sem e com congestão — o que não é verdade (a LDA também pode ser ajustada com e sem congestão). A justificativa correta da superioridade da logística neste problema deve centrar-se em:
+  1. Ser um modelo **discriminativo** direto para $P(Y=1 \mid M, C)$, sem impor normalidade multivariada nem homocedasticidade aos preditores binários $(M, C)$.
+  2. Fornecer parâmetros diretamente interpretáveis como **log-odds ratios / ORs** condicionais e marginais, com inferência padrão (erros-padrão, ICs, testes de interação).
+  3. Apresentar melhor calibração das probabilidades previstas sob preditores categóricos/binários, como os próprios resultados mostram.
+
+---
+
+### 5. Correspondência entre código, resultados e texto
+- **Correspondência numérica: exata.** Todos os valores em `resultados/ejercicio_05.txt` são matematicamente consistentes com `ejercicio_05.R` (incluindo priors da LDA `0.455`/`0.545` e todas as probabilidades posteriores), e os números transcritos em `secciones/ejercicio_05.qmd` correspondem aos do `.txt`.
+- **Lacunas de rastreabilidade:**
+  1. As ORs por estrato (`2,25` e `3,86`) citadas em `secciones/ejercicio_05.qmd` (linha 19) estão corretas pela tabela, mas não são calculadas em `ejercicio_05.R` nem registradas em `resultados/ejercicio_05.txt`.
+  2. O comentário sobre interação em `ejercicio_05.R` (linha 13) não tem código correspondente.
+  3. **Dependência de diretório de trabalho (não verificável no recorte):** `ejercicio_05.R` exige execução a partir da raiz (`'practicas/practica_02/resultados/ejercicio_05.txt'`), enquanto `secciones/ejercicio_05.qmd` (linha 16) usa `readLines('ejercicio_05.R')`. Isso só funcionará se o documento Quarto pai estiver no mesmo diretório de `ejercicio_05.R`.
+
+---
+
+### 6. Avaliação segundo a rubrica
+- **Código (hasta 1 punto) — parcial / requer ajustes:**
+  - Pontos fortes: limpo, reproduzível, verifica a inversão com `stopifnot`, ajusta logística bruta/ajustada e LDA ajustada, salva saída limpa.
+  - Pendências para pontuação plena: incluir a **LDA sem ajustar** (`MASS::lda(Y ~ metodo, data = datos)`) e imprimir `scaling` (e probabilidades/predições) para demonstrar a inversão também na LDA; calcular/imprimir as ORs por estrato (ou o modelo com interação e seu contraste) em vez de manter o comentário órfão na linha 13; opcionalmente incluir ICs das ORs.
+- **Interpretación (hasta 1 punto) — parcial / requer ajustes:**
+  - Pontos fortes: explica bem a inversão e o confundimento por mistura de estratos, distingue associação de causalidade e identifica a logística como técnica mais adequada.
+  - Pendências para pontuação plena: (i) corrigir a justificativa imprecisa *"permite comparar modelos sin y con congestión"* e fundamentar a comparação no contraste discriminativo vs. generativo, interpretabilidade em OR e calibração; (ii) incluir a hipótese de **homocedasticidade intragrupo** da LDA; (iii) reportar e interpretar a **não significância estatística** / elevada incerteza da OR ajustada de `metodo` (`p = 0,149`, `SE = 0,767`) devida à colinearidade e ao tamanho reduzido de duas células.
+
+---
+
+### Evidências adicionais solicitadas (para validação completa da entrega)
+Caso deseje validar também a integração no relatório final, faltam no material fornecido:
+1. O documento Quarto principal (`.qmd` que inclui `secciones/ejercicio_05.qmd`) e o log de compilação do PDF, para confirmar a resolução do caminho relativo `readLines('ejercicio_05.R')`.
+2. O registro de uso de IA da prática (`ia/`), se aplicável à revisão integral da entrega.
+
+````
+
+### Revisión final: solicitud literal {.unnumbered}
+
+````text
+Responda sem executar ferramentas, comandos, leituras de arquivos ou pesquisas. Avalie somente o material fornecido. Se faltar evidência necessária, solicite-a. Comece a resposta com AGY_OK.
+Revise a inversão de Simpson, modelos, hipóteses, conclusão, correspondência e rubrica. Veredito literal APROVADO — sem correções obrigatórias pendentes, CORREÇÕES NECESSÁRIAS ou EVIDÊNCIA INSUFICIENTE. Enunciado: ¿Se puede utilizar regresión logística y análisis discriminante para explicar la paradoja de Simpson? ¿Qué técnica es mejor? Incluir código. Rúbrica: código hasta 1 punto, interpretación hasta 1 punto.
+
+ARQUIVO ejercicio_05.R
+1: # Ejemplo construido de paradoja de Simpson. Ejecutar desde la raíz.
+2: library(MASS)
+3: tabla <- data.frame(metodo = c(0,1,0,1), congestion = c(0,0,1,1),
+4:                     recibidos = c(72,9,1,27), perdidos = c(18,1,9,63))
+5: datos <- do.call(rbind, lapply(seq_len(nrow(tabla)), function(i) {
+6:   r <- tabla[i, ]
+7:   data.frame(metodo = r$metodo, congestion = r$congestion,
+8:              Y = c(rep(1L, r$recibidos), rep(0L, r$perdidos)))
+9: }))
+10: agregado <- aggregate(cbind(recibidos, perdidos) ~ metodo, tabla, sum)
+11: tabla$proporcion <- tabla$recibidos / (tabla$recibidos + tabla$perdidos)
+12: agregado$proporcion <- agregado$recibidos / (agregado$recibidos + agregado$perdidos)
+13: # La logística aditiva estima una asociación común en escala de odds.
+14: 
+15: crudo <- glm(Y ~ metodo, data = datos, family = binomial())
+16: ajustado <- glm(Y ~ metodo + congestion, data = datos, family = binomial())
+17: lda_cruda <- MASS::lda(Y ~ metodo, data = datos)
+18: lda <- MASS::lda(Y ~ metodo + congestion, data = datos)
+19: combinaciones <- expand.grid(metodo = 0:1, congestion = 0:1)
+20: comparacion <- cbind(combinaciones,
+21:   logistica = predict(ajustado, combinaciones, type = 'response'),
+22:   lda = predict(lda, combinaciones)$posterior[, '1'])
+23: stopifnot(all(tabla$proporcion[c(2,4)] > tabla$proporcion[c(1,3)]),
+24:           agregado$proporcion[2] < agregado$proporcion[1],
+25:           crudo$converged, ajustado$converged)
+26: salida <- capture.output({
+27:   print(tabla); print(agregado)
+28:   cat('\nLogística sin ajustar:\n'); print(coef(summary(crudo)))
+29:   cat('\nLogística ajustada:\n'); print(coef(summary(ajustado)))
+30:   cat('\nOR cruda y ajustada:\n'); print(exp(c(cruda=coef(crudo)['metodo'], ajustada=coef(ajustado)['metodo'])))
+31:   cat('\nOR por estrato:\n'); print(with(tabla, (recibidos[c(2,4)]/perdidos[c(2,4)])/(recibidos[c(1,3)]/perdidos[c(1,3)])))
+32:   cat('\nIC 95% Wald OR ajustada:\n'); print(exp(confint.default(ajustado)['metodo', ]))
+33:   cat('\nLDA sin ajustar:\n'); print(lda_cruda$scaling); print(predict(lda_cruda, data.frame(metodo=0:1))$posterior)
+34:   cat('\nLDA ajustada coeficientes:\n'); print(lda$scaling)
+35:   cat('\nLDA probabilidades a priori:\n'); print(lda$prior)
+36:   cat('\nProbabilidades previstas:\n'); print(comparacion)
+37: })
+38: writeLines(trimws(salida, which='right'), 'practicas/practica_02/resultados/ejercicio_05.txt')
+39: writeLines(salida)
+
+ARQUIVO resultados/ejercicio_05.txt
+1:   metodo congestion recibidos perdidos proporcion
+2: 1      0          0        72       18        0.8
+3: 2      1          0         9        1        0.9
+4: 3      0          1         1        9        0.1
+5: 4      1          1        27       63        0.3
+6:   metodo recibidos perdidos proporcion
+7: 1      0        73       27       0.73
+8: 2      1        36       64       0.36
+9: 
+10: Logística sin ajustar:
+11:               Estimate Std. Error   z value     Pr(>|z|)
+12: (Intercept)  0.9946226  0.2252456  4.415724 1.006723e-05
+13: metodo      -1.5699867  0.3068198 -5.116968 3.104870e-07
+14: 
+15: Logística ajustada:
+16:              Estimate Std. Error   z value     Pr(>|z|)
+17: (Intercept)  1.370639  0.2585875  5.300485 1.154956e-07
+18: metodo       1.108264  0.7673107  1.444349 1.486408e-01
+19: congestion  -3.338214  0.7692679 -4.339469 1.428276e-05
+20: 
+21: OR cruda y ajustada:
+22:    cruda.metodo ajustada.metodo
+23:       0.2080479       3.0290966
+24: 
+25: OR por estrato:
+26: [1] 2.250000 3.857143
+27: 
+28: IC 95% Wald OR ajustada:
+29:      2.5 %     97.5 %
+30:  0.6732511 13.6285343
+31: 
+32: LDA sin ajustar:
+33:             LD1
+34: metodo 2.143377
+35:           0         1
+36: 1 0.2561462 0.7438538
+37: 2 0.6564667 0.3435333
+38: 
+39: LDA ajustada coeficientes:
+40:                   LD1
+41: metodo      0.6595946
+42: congestion -2.8582433
+43: 
+44: LDA probabilidades a priori:
+45:     0     1
+46: 0.455 0.545
+47: 
+48: Probabilidades previstas:
+49:   metodo congestion logistica       lda
+50: 1      0          0 0.7974834 0.8406142
+51: 2      1          0 0.9226496 0.9246921
+52: 3      0          1 0.1226496 0.1192904
+53: 4      1          1 0.2974834 0.2397417
+
+ARQUIVO secciones/ejercicio_05.qmd
+1: # Ejercicio 5
+2: 
+3: Se construyó un ejemplo hipotético de recepción Wi-Fi con dos métodos ($M=0,1$) y congestión baja ($C=0$) o alta ($C=1$). Las frecuencias son datos construidos, no mediciones reales. Las tasas de recepción son:
+4: 
+5: | Congestión | Método 0 | Método 1 |
+6: |:---|---:|---:|
+7: | Baja | 72/90 = 80 % | 9/10 = 90 % |
+8: | Alta | 1/10 = 10 % | 27/90 = 30 % |
+9: | Total | 73/100 = 73 % | 36/100 = 36 % |
+10: 
+11: Dentro de cada estrato el método 1 tiene mayor recepción, pero en el total presenta menor recepción. El método 1 concentra 90 de 100 paquetes en congestión alta, frente a 10 de 100 del método 0. La congestión está asociada con el método y con la recepción: la mezcla de estratos explica la inversión. El ejemplo describe asociaciones, sin establecer causalidad ni representar una red real.
+12: 
+13: ```{r}
+14: #| echo: false
+15: #| output: asis
+16: cat('```{.r}\n', paste(readLines('ejercicio_05.R'), collapse='\n'), '\n```\n', sep='')
+17: ```
+18: 
+19: La logística sin ajustar estima OR=0,208 para método 1 frente a 0. Al incluir congestión, la OR ajustada es 3,029. El modelo aditivo supone una OR común entre estratos en escala logit; los datos construidos no hacen idénticas sus OR (2,25 y 3,86), por lo que la estimación es una asociación común aproximada. La OR por estrato es 2,25 y 3,86. La OR ajustada tiene IC 95 % de Wald [0,67; 13,63] y p=0,149: la incertidumbre es amplia, con solo diez observaciones en dos celdas. La independencia entre paquetes es una hipótesis del ajuste, y en redes reales puede no cumplirse.
+20: 
+21: La LDA sin congestión estima recepción de 0,7439 para método 0 y 0,3435 para método 1, mientras la ajustada invierte el sentido en ambos estratos. La LDA con $Y$ como grupo y método y congestión como predictores usa probabilidades a priori empíricas 0,455 para pérdida y 0,545 para recepción. Sus predictores binarios no cumplen la normalidad gaussiana intragrupo, aunque el ajuste es ejecutable. La LDA también supone matrices de covarianza comunes entre grupos e independencia. Para (método, congestión) = (0,0), (1,0), (0,1), (1,1), las probabilidades de recepción estimadas son 0,8406, 0,9247, 0,1193 y 0,2397; las de la logística ajustada son 0,7975, 0,9226, 0,1226 y 0,2975.
+22: 
+23: Ambos métodos muestran asociaciones condicionadas y pueden ilustrar la inversión. Para interpretar la asociación ajustada de una respuesta binaria, la regresión logística resulta más adecuada aquí, pues modela directamente la probabilidad y expresa la asociación mediante OR sin exigir normalidad ni covarianzas comunes de los predictores. La LDA también permite ajustes con y sin congestión. No obstante, sus hipótesis y la posible interacción deben evaluarse. La explicación de la paradoja proviene de las frecuencias y la mezcla de estratos, no de un efecto causal demostrado por los modelos.
+
+````
+
+### Revisión final: respuesta literal {.unnumbered}
+
+````text
+AGY_OK
+
+**Veredito:** APROVADO — sem correções obrigatórias pendentes
+
+---
+
+### 1. Inversão de Simpson
+- **Verificação numérica correta:** os dados construídos produzem inversão genuína:
+  - Congestão baixa ($C=0$): Método 1 tem $9/10 = 90\%$ vs. Método 0 com $72/90 = 80\%$ ($\text{OR} = 2{,}25$).
+  - Congestão alta ($C=1$): Método 1 tem $27/90 = 30\%$ vs. Método 0 com $1/10 = 10\%$ ($\text{OR} \approx 3{,}86$).
+  - Agregado: Método 1 cai para $36/100 = 36\%$ vs. Método 0 com $73/100 = 73\%$ ($\text{OR} \approx 0{,}208$).
+- **Explicação do mecanismo:** o texto identifica corretamente o desbalanceamento entre estratos ($90/100$ pacotes do Método 1 em congestão alta contra $10/100$ do Método 0) aliado à forte associação da congestão com a taxa de recepção, evitando afirmar causalidade e esclarecendo que se trata de dados sintéticos.
+
+### 2. Modelos (Regressão Logística e LDA)
+- **Regressão logística:**
+  - Bruta (`Y ~ metodo`) e ajustada aditiva (`Y ~ metodo + congestion`) com `family = binomial()` estão corretamente especificadas, convergem e mostram a inversão da OR de `0,208` para `3,029` (`p = 0,149`; IC 95% de Wald `[0,67; 13,63]`).
+  - As probabilidades previstas da logística ajustada (`0,7975`, `0,9226`, `0,1226`, `0,2975`) reproduzem com fidelidade as proporções empíricas e respeitam exatamente as somas marginais observadas.
+- **Análise Discriminante Linear (LDA):**
+  - `MASS::lda(Y ~ metodo)` e `MASS::lda(Y ~ metodo + congestion)` com preditores binários codificados em `0/1` estão corretamente implementadas.
+  - Ponto positivo importante: o texto evita o erro comum de interpretar o sinal bruto de `LD1` (que muda de orientação entre `lda_cruda` e `lda` em `MASS::lda`, mantendo `+2,143` e `+0,660` para `metodo`) e avalia corretamente a inversão via **probabilidades posteriores estimadas** (`0,7439` vs. `0,3435` na LDA bruta; `0,8406` vs. `0,9247` em $C=0$ e `0,1193` vs. `0,2397` em $C=1$ na LDA ajustada).
+
+### 3. Hipóteses e limitações
+- **Logística:** explicita independência entre pacotes (com ressalva para redes reais), suposição de OR comum entre estratos no modelo aditivo (contrastada com as OR específicas `2,25` e `3,86`), ausência de exigência de normalidade/homocedasticidade dos preditores e ampla incerteza decorrente das duas células com apenas 10 observações (e contagens unitárias).
+- **LDA:** explicita que preditores binários violam a normalidade gaussiana intragrupo (embora o ajuste seja computacionalmente viável), cita a suposição de matrizes de covariância comuns entre grupos, independência e uso de probabilidades a priori empíricas (`0,455` e `0,545`).
+- **Causalidade e escopo:** distingue explicitamente associação estatística de causalidade e sinaliza a necessidade de avaliar possível interação.
+
+### 4. Conclusão frente ao enunciado
+- Responde diretamente às duas perguntas:
+  1. **Pode-se usar ambas?** Sim, ambas permitem ajustar pela variável de estratificação e ilustrar a inversão das associações condicionadas em relação à marginal, deixando claro que a *explicação* da paradoxa decorre das frequências e da mistura de estratos, e não de prova causal dos modelos.
+  2. **Qual técnica é melhor?** Justifica com rigor que a regressão logística é mais adequada aqui por modelar diretamente $P(Y=1 \mid X)$, expressar a associação em termos de OR e não exigir normalidade nem igualdade de covariâncias dos preditores binários.
+- O requisito de incluir código é atendido no `.qmd` mediante inclusão dinâmica de `ejercicio_05.R`.
+
+### 5. Correspondência entre código, saída e relatório
+- **Correspondência numérica total:** todos os valores reportados em `secciones/ejercicio_05.qmd` coincidem exatamente (com arredondamento correto) com `resultados/ejercicio_05.txt`, e estes coincidem com o código em `ejercicio_05.R` (tabela estratificada e agregada, OR bruta/ajustada/por estrato, IC 95% Wald, p-valor, prioris da LDA e todas as 8 probabilidades previstas).
+- **Consistência técnica:** o script é determinístico (não requer semente), usa apenas `MASS` (sem dependências desnecessárias) e inclui `stopifnot(...)` validando a inversão e a convergência dos GLMs.
+
+### 6. Avaliação segundo a rubrica
+- **Código (até 1 ponto):** completo, limpo, reprodutível, auto-verificado (`stopifnot`) e aderente ao enunciado (**atende integralmente**).
+- **Interpretação (até 1 ponto):** rigorosa na explicação da inversão, nas hipóteses, na incerteza amostral, na comparação entre logística e LDA e na distinção entre associação e causalidade (**atende integralmente**).
+
+### Observações opcionais (não obrigatórias)
+1. **Redundância menor de redação:** na linha 19 de `secciones/ejercicio_05.qmd`, as OR por estrato (`2,25` e `3,86`) são citadas em duas frases consecutivas (`...no hacen idénticas sus OR (2,25 y 3,86)... La OR por estrato es 2,25 y 3,86.`), podendo ser condensadas.
+2. **Nota didática sobre `LD1` (opcional):** como a saída mostra `metodo` positivo tanto em `lda_cruda$scaling` quanto em `lda$scaling`, mencionar brevemente que o sinal do eixo discriminante é arbitrário em `MASS::lda` ajudaria um leitor que inspecione a saída bruta.
+3. **IC de perfil vs. Wald (opcional):** `confint.default` está corretamente identificado como IC de Wald; em células pequenas com contagens iguais a 1, um IC de perfil de verossimilhança (`confint(ajustado)`) é mais preciso, embora a conclusão substantiva de ampla incerteza não mude.
+4. **Convenção de diretórios:** `secciones/ejercicio_05.qmd` usa `readLines('ejercicio_05.R')` (compatível com renderização a partir de `practicas/practica_02/`), enquanto `ejercicio_05.R` grava em `practicas/practica_02/resultados/ejercicio_05.txt` (compatível com o comentário da linha 1: executar a partir da raiz). Garantir apenas que o fluxo de compilação do documento principal respeite essa estrutura.
+
+````
+
+## Ejercicio 6 {.unnumbered}
+
+{{< include ia/ejercicio_06.md >}}
+
+### `ejercicio_06_historial.txt` {.unnumbered}
+
+````text
+Revisión 1 (Codex gpt-6.1-sol, esfuerzo high): VEREDITO: CORREÇÕES NECESSÁRIAS. Cálculos, diseño, potencia y ajuste por pérdidas confirmados como correctos. Correcciones obligatorias: (a) distinguir proporción de personas con reducción del estrés de intensidad de la reducción; (b) la descripción del extracto de código no era exacta porque or_planificada se calculaba después de FIN CODIGO. Sugerencias: sustituir "tamaño exacto" por "sin redondear", omitir total fraccionario 193,84728, aclarar que 97,2 es valor esperado, matizar que pérdidas selectivas no siempre reducen potencia.
+Correcciones aplicadas por el estudiante-agente: redacción "el 40 % de los participantes ... presentan reducción del estrés según el criterio definido de antemano"; or_planificada y su comprobación movidos dentro del bloque literal; descripción del extracto ajustada; tabla "Tamaño sin redondear (aprox. normal)" sin total fraccionario; 97,2 descrito como valor esperado, no garantía; "la potencia podría disminuir y aparecer sesgo". Bilateral: aclarado que no presupone el sentido del efecto.
+Se solicita ahora revisar la versión corregida.
+
+````
+
+### `ejercicio_06_prueba_codex.txt` {.unnumbered}
+
+````text
+PRUEBA RECIBIDA CODEX_TEST_1798567992_233817
+````
+
+### `ejercicio_06_revision_1_prompt.txt` {.unnumbered}
+
+````text
+Eres un revisor estadístico independiente. NO ejecutes comandos ni leas archivos: todo el material está en este mensaje. Responde en portugués.
+
+CONTEXTO: Práctica 2 de "Modelado Estadístico de Datos" (UNED, curso 2026-2027), ejercicio 6. Entregables en español; código R base; semilla explícita si hay simulación; no inventar resultados; documentar límites e hipótesis.
+
+ENUNCIADO (ejercicio 6, 2 puntos; ~2 páginas): "¿Cuántos individuos habría que reclutar para realizar el estudio sobre si el hecho de leer algo de un libro antes de acostarse (Sí/No) reduce el estrés (Sí/No)? En el documento que se entregue habrá que incluir el código utilizado. Rúbrica: Se proporciona código: hasta 1 punto. Se interpreta código: hasta 1 punto."
+
+ESPECIFICACIÓN DEL ESTUDIANTE: dos grupos independientes del mismo tamaño, preferiblemente aleatorizados; reducción hipotética de estrés 40 % (comparación) y 60 % (lectura); desenlace binario sí/no medido con el mismo criterio; alfa 5 %, potencia 80 %, bilateral (elección de planificación); power.prop.test() de R base; referencia n = 96,92364 por grupo -> 97 por grupo, 194 totales con datos completos; comprobar potencia tras redondeo; 10 % de pérdidas: ceiling(97/0,90)=108 por grupo, 216 total; aclarar dependencia del diseño y parámetros; diseño pareado antes/después requeriría otro cálculo con información de los pares; script reproducible que genere los valores; sección ejercicio_06.qmd con diseño, hipótesis, código, resultados e interpretación.
+
+SOLICITUD: revisa de forma independiente (1) los cálculos, (2) el diseño, (3) la interpretación de la potencia, (4) el ajuste por pérdidas, (5) el código, (6) el cumplimiento de la rúbrica y de la extensión, y (7) cualquier afirmación imprecisa del texto. Distingue errores estadísticos, problemas de reproducibilidad y sugerencias de presentación. Cierra OBLIGATORIAMENTE con una línea que contenga exactamente uno de estos vereditos:
+VEREDITO: APROVADO — sem correções obrigatórias pendentes
+VEREDITO: CORREÇÕES NECESSÁRIAS
+VEREDITO: EVIDÊNCIA INSUFICIENTE
+(si es CORREÇÕES NECESSÁRIAS, lista los problemas y justificaciones; si es EVIDÊNCIA INSUFICIENTE, lista los datos necesarios). Solo marca como obligatorias las correcciones que afecten a exactitud, reproducibilidad o rúbrica.
+
+HISTORIAL DE REVISIONES PREVIAS:
+(primera revisión)
+
+=== ARCHIVO ejercicio_06.R (completo) ===
+# Ejercicio 6 de la práctica 2: tamaño de muestra para dos proporciones.
+# Ejecutar desde la raíz: Rscript practicas/practica_02/ejercicio_06.R
+# Los valores 0,40 y 0,60 son hipótesis de planificación, no datos reales.
+
+# --- INICIO CODIGO ---
+# Parámetros de planificación (dos grupos independientes, igual tamaño)
+# Proporción hipotética con reducción del estrés en cada grupo:
+p_comparacion <- 0.40   # grupo de comparación
+p_lectura <- 0.60       # grupo de lectura
+alfa <- 0.05            # nivel de significación (contraste bilateral)
+potencia <- 0.80
+perdidas <- 0.10        # pérdidas previstas (hipótesis de planificación)
+
+stopifnot(all(c(p_comparacion, p_lectura) > 0),
+          all(c(p_comparacion, p_lectura) < 1),
+          p_comparacion != p_lectura,
+          alfa > 0, alfa < 1, potencia > alfa, potencia < 1,
+          perdidas >= 0, perdidas < 1)
+
+# 1. Tamaño por grupo con datos completos (aproximación normal)
+calculo <- power.prop.test(p1 = p_comparacion, p2 = p_lectura,
+                           sig.level = alfa, power = potencia,
+                           alternative = "two.sided")
+n_exacto <- calculo$n
+n_grupo <- ceiling(n_exacto)
+n_total <- 2 * n_grupo
+
+# 2. Potencia efectiva tras redondear (y con un participante menos)
+potencia_redondeada <- power.prop.test(n = n_grupo, p1 = p_comparacion,
+                                       p2 = p_lectura, sig.level = alfa,
+                                       alternative = "two.sided")$power
+potencia_menos_uno <- power.prop.test(n = n_grupo - 1, p1 = p_comparacion,
+                                      p2 = p_lectura, sig.level = alfa,
+                                      alternative = "two.sided")$power
+
+# 3. Reclutamiento con pérdidas: reclutados * (1 - pérdidas) >= n_grupo
+reclutar_grupo <- ceiling(n_grupo / (1 - perdidas))
+reclutar_total <- 2 * reclutar_grupo
+completos_esperados <- reclutar_grupo * (1 - perdidas)
+
+stopifnot(isTRUE(all.equal(n_exacto, 96.92364, tolerance = 1e-6)),
+          n_grupo == 97, n_total == 194,
+          potencia_redondeada >= potencia, potencia_menos_uno < potencia,
+          reclutar_grupo == 108, reclutar_total == 216,
+          completos_esperados >= n_grupo)
+# --- FIN CODIGO ---
+
+directorio <- "practicas/practica_02/resultados"
+dir.create(directorio, recursive = TRUE, showWarnings = FALSE)
+or_planificada <- (p_lectura / (1 - p_lectura)) /
+  (p_comparacion / (1 - p_comparacion))
+salida <- capture.output({
+  cat("Ejercicio 6: tamaño de muestra para comparar dos proporciones\n")
+  cat("Valores hipotéticos de planificación; no proceden de datos reales.\n\n")
+  cat(sprintf("p comparación = %.2f | p lectura = %.2f | diferencia = %.2f\n",
+              p_comparacion, p_lectura, p_lectura - p_comparacion))
+  cat(sprintf("OR planificada (lectura vs. comparación) = %.4f\n", or_planificada))
+  cat(sprintf("alfa = %.2f (bilateral) | potencia objetivo = %.2f\n\n",
+              alfa, potencia))
+  print(calculo)
+  cat(sprintf("\nn exacto por grupo = %.5f\n", n_exacto))
+  cat(sprintf("n por grupo redondeado = %d | total con datos completos = %d\n",
+              n_grupo, n_total))
+  cat(sprintf("Potencia con n = %d por grupo: %.5f\n", n_grupo,
+              potencia_redondeada))
+  cat(sprintf("Potencia con n = %d por grupo: %.5f (inferior al objetivo)\n",
+              n_grupo - 1L, potencia_menos_uno))
+  cat(sprintf("\nPérdidas previstas = %.0f %%\n", 100 * perdidas))
+  cat(sprintf("Reclutar por grupo = ceiling(%d / %.2f) = %d | total = %d\n",
+              n_grupo, 1 - perdidas, reclutar_grupo, reclutar_total))
+  cat(sprintf("Completos esperados por grupo = %.1f (>= %d)\n",
+              completos_esperados, n_grupo))
+  cat("Verificaciones de entradas, redondeo y potencia: superadas\n")
+})
+salida <- trimws(salida, which = "right")
+writeLines(salida, file.path(directorio, "ejercicio_06.txt"))
+cat(paste(salida, collapse = "\n"), "\n")
+
+=== SALIDA resultados/ejercicio_06.txt ===
+Ejercicio 6: tamaño de muestra para comparar dos proporciones
+Valores hipotéticos de planificación; no proceden de datos reales.
+
+p comparación = 0.40 | p lectura = 0.60 | diferencia = 0.20
+OR planificada (lectura vs. comparación) = 2.2500
+alfa = 0.05 (bilateral) | potencia objetivo = 0.80
+
+
+     Two-sample comparison of proportions power calculation
+
+              n = 96.92364
+             p1 = 0.4
+             p2 = 0.6
+      sig.level = 0.05
+          power = 0.8
+    alternative = two.sided
+
+NOTE: n is number in *each* group
+
+
+n exacto por grupo = 96.92364
+n por grupo redondeado = 97 | total con datos completos = 194
+Potencia con n = 97 por grupo: 0.80031
+Potencia con n = 96 por grupo: 0.79618 (inferior al objetivo)
+
+Pérdidas previstas = 10 %
+Reclutar por grupo = ceiling(97 / 0.90) = 108 | total = 216
+Completos esperados por grupo = 97.2 (>= 97)
+Verificaciones de entradas, redondeo y potencia: superadas
+
+=== SECCIÓN secciones/ejercicio_06.qmd ===
+# Ejercicio 6
+
+## Diseño e hipótesis de planificación
+
+Se plantea un estudio hipotético con dos grupos independientes del mismo tamaño, preferiblemente asignados al azar: un grupo de comparación y un grupo que lee un rato antes de dormir. El desenlace es binario, «reducción del estrés: sí/no», medido con el mismo criterio en ambos grupos (por ejemplo, un cuestionario y un umbral fijados de antemano). Se supone una reducción del $40\,\%$ en el grupo de comparación ($p_1=0{,}40$) y del $60\,\%$ en el grupo de lectura ($p_2=0{,}60$). Estos valores son hipótesis de planificación, no datos reales.
+
+Se contrasta $H_0:p_1=p_2$ frente a $H_1:p_1\neq p_2$ con nivel de significación $\alpha=0{,}05$ y potencia $0{,}80$. El contraste bilateral es una elección de planificación: permite detectar un efecto en cualquiera de los dos sentidos. Con la aproximación normal que usa `power.prop.test()`, el tamaño por grupo es
+
+$$
+n=\frac{\left[z_{1-\alpha/2}\sqrt{2\bar p\bar q}+z_{1-\beta}\sqrt{p_1q_1+p_2q_2}\right]^2}{(p_1-p_2)^2},
+\qquad \bar p=\frac{p_1+p_2}{2},\quad q=1-p.
+$$
+
+## Código utilizado
+
+El siguiente extracto literal de `ejercicio_06.R` calcula todos los valores; el script completo guarda además la salida en `resultados/ejercicio_06.txt`.
+
+```{r}
+#| echo: false
+#| output: asis
+lineas <- readLines("ejercicio_06.R", encoding = "UTF-8")
+inicio <- grep("^# --- INICIO CODIGO ---$", lineas) + 1L
+fin <- grep("^# --- FIN CODIGO ---$", lineas) - 1L
+stopifnot(length(inicio) == 1L, length(fin) == 1L, inicio <= fin)
+cat("```{.r}\n", paste(lineas[inicio:fin], collapse = "\n"), "\n```\n", sep = "")
+```
+
+## Resultados
+
+| Cálculo | Por grupo | Total |
+|:---|---:|---:|
+| Tamaño exacto, `power.prop.test()` | 96,92364 | 193,84728 |
+| Con datos completos (redondeo al alza) | 97 | 194 |
+| A reclutar con 10 % de pérdidas: $\lceil 97/0{,}90\rceil$ | 108 | 216 |
+
+Con $n=97$ por grupo, la potencia es $0{,}80031$; con $96$ sería $0{,}79618$, inferior al objetivo, por lo que se redondea hacia arriba. Con $108$ reclutados por grupo y $10\,\%$ de pérdidas se esperan $97{,}2$ participantes completos por grupo, suficientes para el tamaño calculado.
+
+## Interpretación y limitaciones
+
+La potencia de $80\,\%$ es la probabilidad de rechazar $H_0$ al nivel $5\,\%$ si las proporciones verdaderas fueran exactamente $0{,}40$ y $0{,}60$ (diferencia de $0{,}20$, $\mathrm{OR}=2{,}25$); no es la probabilidad de que la hipótesis sea cierta. El resultado depende del diseño y de los parámetros: una diferencia menor, mayor potencia, $\alpha$ más estricto o más pérdidas exigen más participantes.
+
+El ajuste por pérdidas del $10\,\%$ es otra hipótesis de planificación. Supone pérdidas similares en ambos grupos y no relacionadas con el desenlace; si fueran mayores o selectivas, la potencia disminuiría y podría aparecer sesgo que el tamaño de muestra no corrige.
+
+Si se midiera a las mismas personas antes y después, las observaciones estarían pareadas y no serían independientes. Habría que usar otro cálculo (por ejemplo, una prueba de McNemar) con información sobre los pares, como la proporción de pares discordantes. Además, sin grupo de comparación, el cambio antes-después no separaría el efecto de leer de otros factores. El cálculo presentado se limita a dos grupos independientes con las hipótesis indicadas.
+
+=== NOTA: en el informe, el bloque de código entre '# --- INICIO CODIGO ---' y '# --- FIN CODIGO ---' se inserta literalmente; las líneas posteriores solo guardan la salida. ===
+
+````
+
+### `ejercicio_06_revision_1.txt` {.unnumbered}
+
+````text
+Os cálculos estão corretos e o método é adequado ao desenho proposto. Identifiquei duas correções textuais obrigatórias, ambas pontuais. Esta é uma revisão estática: não executei comandos nem li arquivos; avaliei o código e a saída fornecidos.
+
+1. **Cálculos.** A fórmula apresentada é compatível com o cálculo de `power.prop.test()` utilizado. Os resultados fornecidos são coerentes: \(96{,}92364\) por grupo, arredondamento para 97 e total de 194 participantes com dados completos. As potências informadas, \(0{,}80031\) com 97 e \(0{,}79618\) com 96, sustentam o arredondamento dentro dessa aproximação. A OR de 2,25 também está correta.
+
+2. **Desenho.** Dois grupos independentes, com alocação igual e desfecho binário definido previamente, justificam esse cálculo. A escolha bilateral é válida, embora o enunciado mencione uma redução. A aleatorização favorece a interpretação causal; sem ela, diferenças entre os grupos podem refletir confundimento. O alerta sobre dados pareados é pertinente: para um desfecho binário pareado, McNemar exige informações sobre as discordâncias.
+
+3. **Potência.** A interpretação está correta: trata-se da probabilidade de rejeitar a hipótese nula sob as proporções alternativas especificadas, segundo o método aproximado utilizado. Não representa a probabilidade de a hipótese ser verdadeira nem garante um resultado significativo no estudo.
+
+4. **Perdas.** O ajuste está correto:
+   \[
+   \left\lceil97/0{,}90\right\rceil=108
+   \]
+   por grupo, totalizando 216 recrutados. Os 97,2 participantes completos são uma **expectativa**, não uma garantia de obter pelo menos 97 em cada grupo. Recomendo explicitar isso na frase que os considera “suficientes”. A ressalva sobre perdas seletivas e possível viés é adequada, mas tais perdas não provocam necessariamente uma diminuição da potência em qualquer cenário.
+
+5. **Código e reprodutibilidade.** O script usa apenas R base, apresenta parâmetros explícitos, arredonda corretamente e verifica os resultados esperados. Não há simulação; portanto, não é necessária uma semente. A saída fornecida é compatível com o código. A execução durante a renderização e a resolução do caminho relativo de `readLines()` dependem da configuração do documento principal, que não foi apresentada.
+
+6. **Rúbrica e extensão.** O material contempla os dois critérios: fornece código e interpreta os parâmetros, resultados e limitações. Não há fundamento para apontar uma falha nesses critérios. A extensão de aproximadamente duas páginas não pode ser confirmada sem o PDF; o bloco relativamente longo de código merece atenção na diagramação. Tampouco foi fornecida evidência de compilação ou o registro acadêmico de uso de IA, de modo que esses itens permanecem fora do que esta revisão consegue verificar.
+
+7. **Correções obrigatórias de precisão textual.**
+
+   - **Distinguir proporção de pessoas e intensidade da redução.** A frase “Se supone una reducción del 40 % [...] y del 60 %” pode significar redução percentual na intensidade do estresse, enquanto o cálculo usa probabilidades de um evento binário. Substituir por:  
+     *“Se supone que el 40 % de los participantes del grupo de comparación y el 60 % del grupo de lectura presentan reducción del estrés según el criterio previamente definido.”*
+   - **Corrigir a descrição do código inserido.** O extrato não calcula “todos los valores”: `or_planificada` é calculada depois de `FIN CODIGO`. Consequentemente, também é inexata a nota de que as linhas posteriores apenas guardam a saída. Basta incluir esse cálculo no extrato ou ajustar as duas descrições para refletirem seu conteúdo.
+
+Como sugestões de apresentação, substituir “tamaño exacto” por “tamaño sin redondear, según la aproximación normal” e omitir o total fracionário de 193,84728 tornaria a tabela mais clara. Essas mudanças não alteram os resultados.
+
+VEREDITO: CORREÇÕES NECESSÁRIAS
+````
+
+### `ejercicio_06_revision_2_prompt.txt` {.unnumbered}
+
+````text
+Eres un revisor estadístico independiente. NO ejecutes comandos ni leas archivos: todo el material está en este mensaje. Responde en portugués.
+
+CONTEXTO: Práctica 2 de "Modelado Estadístico de Datos" (UNED, curso 2026-2027), ejercicio 6. Entregables en español; código R base; semilla explícita si hay simulación; no inventar resultados; documentar límites e hipótesis.
+
+ENUNCIADO (ejercicio 6, 2 puntos; ~2 páginas): "¿Cuántos individuos habría que reclutar para realizar el estudio sobre si el hecho de leer algo de un libro antes de acostarse (Sí/No) reduce el estrés (Sí/No)? En el documento que se entregue habrá que incluir el código utilizado. Rúbrica: Se proporciona código: hasta 1 punto. Se interpreta código: hasta 1 punto."
+
+ESPECIFICACIÓN DEL ESTUDIANTE: dos grupos independientes del mismo tamaño, preferiblemente aleatorizados; reducción hipotética de estrés 40 % (comparación) y 60 % (lectura); desenlace binario sí/no medido con el mismo criterio; alfa 5 %, potencia 80 %, bilateral (elección de planificación); power.prop.test() de R base; referencia n = 96,92364 por grupo -> 97 por grupo, 194 totales con datos completos; comprobar potencia tras redondeo; 10 % de pérdidas: ceiling(97/0,90)=108 por grupo, 216 total; aclarar dependencia del diseño y parámetros; diseño pareado antes/después requeriría otro cálculo con información de los pares; script reproducible que genere los valores; sección ejercicio_06.qmd con diseño, hipótesis, código, resultados e interpretación.
+
+SOLICITUD: revisa de forma independiente (1) los cálculos, (2) el diseño, (3) la interpretación de la potencia, (4) el ajuste por pérdidas, (5) el código, (6) el cumplimiento de la rúbrica y de la extensión, y (7) cualquier afirmación imprecisa del texto. Distingue errores estadísticos, problemas de reproducibilidad y sugerencias de presentación. Cierra OBLIGATORIAMENTE con una línea que contenga exactamente uno de estos vereditos:
+VEREDITO: APROVADO — sem correções obrigatórias pendentes
+VEREDITO: CORREÇÕES NECESSÁRIAS
+VEREDITO: EVIDÊNCIA INSUFICIENTE
+(si es CORREÇÕES NECESSÁRIAS, lista los problemas y justificaciones; si es EVIDÊNCIA INSUFICIENTE, lista los datos necesarios). Solo marca como obligatorias las correcciones que afecten a exactitud, reproducibilidad o rúbrica.
+
+HISTORIAL DE REVISIONES PREVIAS:
+Revisión 1 (Codex gpt-6.1-sol, esfuerzo high): VEREDITO: CORREÇÕES NECESSÁRIAS. Cálculos, diseño, potencia y ajuste por pérdidas confirmados como correctos. Correcciones obligatorias: (a) distinguir proporción de personas con reducción del estrés de intensidad de la reducción; (b) la descripción del extracto de código no era exacta porque or_planificada se calculaba después de FIN CODIGO. Sugerencias: sustituir "tamaño exacto" por "sin redondear", omitir total fraccionario 193,84728, aclarar que 97,2 es valor esperado, matizar que pérdidas selectivas no siempre reducen potencia.
+Correcciones aplicadas por el estudiante-agente: redacción "el 40 % de los participantes ... presentan reducción del estrés según el criterio definido de antemano"; or_planificada y su comprobación movidos dentro del bloque literal; descripción del extracto ajustada; tabla "Tamaño sin redondear (aprox. normal)" sin total fraccionario; 97,2 descrito como valor esperado, no garantía; "la potencia podría disminuir y aparecer sesgo". Bilateral: aclarado que no presupone el sentido del efecto.
+Se solicita ahora revisar la versión corregida.
+
+=== ARCHIVO ejercicio_06.R (completo) ===
+# Ejercicio 6 de la práctica 2: tamaño de muestra para dos proporciones.
+# Ejecutar desde la raíz: Rscript practicas/practica_02/ejercicio_06.R
+# Los valores 0,40 y 0,60 son hipótesis de planificación, no datos reales.
+
+# --- INICIO CODIGO ---
+# Parámetros de planificación (dos grupos independientes, igual tamaño)
+# Proporción hipotética con reducción del estrés en cada grupo:
+p_comparacion <- 0.40   # grupo de comparación
+p_lectura <- 0.60       # grupo de lectura
+alfa <- 0.05            # nivel de significación (contraste bilateral)
+potencia <- 0.80
+perdidas <- 0.10        # pérdidas previstas (hipótesis de planificación)
+
+stopifnot(all(c(p_comparacion, p_lectura) > 0),
+          all(c(p_comparacion, p_lectura) < 1),
+          p_comparacion != p_lectura,
+          alfa > 0, alfa < 1, potencia > alfa, potencia < 1,
+          perdidas >= 0, perdidas < 1)
+
+# 1. Tamaño por grupo con datos completos (aproximación normal)
+calculo <- power.prop.test(p1 = p_comparacion, p2 = p_lectura,
+                           sig.level = alfa, power = potencia,
+                           alternative = "two.sided")
+n_exacto <- calculo$n
+n_grupo <- ceiling(n_exacto)
+n_total <- 2 * n_grupo
+
+# 2. Potencia efectiva tras redondear (y con un participante menos)
+potencia_redondeada <- power.prop.test(n = n_grupo, p1 = p_comparacion,
+                                       p2 = p_lectura, sig.level = alfa,
+                                       alternative = "two.sided")$power
+potencia_menos_uno <- power.prop.test(n = n_grupo - 1, p1 = p_comparacion,
+                                      p2 = p_lectura, sig.level = alfa,
+                                      alternative = "two.sided")$power
+
+# 3. Reclutamiento con pérdidas: reclutados * (1 - pérdidas) >= n_grupo
+reclutar_grupo <- ceiling(n_grupo / (1 - perdidas))
+reclutar_total <- 2 * reclutar_grupo
+completos_esperados <- reclutar_grupo * (1 - perdidas)
+# Odds ratio implícita en las proporciones de planificación
+or_planificada <- (p_lectura / (1 - p_lectura)) /
+  (p_comparacion / (1 - p_comparacion))
+
+stopifnot(isTRUE(all.equal(n_exacto, 96.92364, tolerance = 1e-6)),
+          n_grupo == 97, n_total == 194,
+          potencia_redondeada >= potencia, potencia_menos_uno < potencia,
+          reclutar_grupo == 108, reclutar_total == 216,
+          completos_esperados >= n_grupo,
+          isTRUE(all.equal(or_planificada, 2.25)))
+# --- FIN CODIGO ---
+
+directorio <- "practicas/practica_02/resultados"
+dir.create(directorio, recursive = TRUE, showWarnings = FALSE)
+salida <- capture.output({
+  cat("Ejercicio 6: tamaño de muestra para comparar dos proporciones\n")
+  cat("Valores hipotéticos de planificación; no proceden de datos reales.\n\n")
+  cat(sprintf("p comparación = %.2f | p lectura = %.2f | diferencia = %.2f\n",
+              p_comparacion, p_lectura, p_lectura - p_comparacion))
+  cat(sprintf("OR planificada (lectura vs. comparación) = %.4f\n", or_planificada))
+  cat(sprintf("alfa = %.2f (bilateral) | potencia objetivo = %.2f\n\n",
+              alfa, potencia))
+  print(calculo)
+  cat(sprintf("\nn exacto por grupo = %.5f\n", n_exacto))
+  cat(sprintf("n por grupo redondeado = %d | total con datos completos = %d\n",
+              n_grupo, n_total))
+  cat(sprintf("Potencia con n = %d por grupo: %.5f\n", n_grupo,
+              potencia_redondeada))
+  cat(sprintf("Potencia con n = %d por grupo: %.5f (inferior al objetivo)\n",
+              n_grupo - 1L, potencia_menos_uno))
+  cat(sprintf("\nPérdidas previstas = %.0f %%\n", 100 * perdidas))
+  cat(sprintf("Reclutar por grupo = ceiling(%d / %.2f) = %d | total = %d\n",
+              n_grupo, 1 - perdidas, reclutar_grupo, reclutar_total))
+  cat(sprintf("Completos esperados por grupo = %.1f (>= %d)\n",
+              completos_esperados, n_grupo))
+  cat("Verificaciones de entradas, redondeo y potencia: superadas\n")
+})
+salida <- trimws(salida, which = "right")
+writeLines(salida, file.path(directorio, "ejercicio_06.txt"))
+cat(paste(salida, collapse = "\n"), "\n")
+
+=== SALIDA resultados/ejercicio_06.txt ===
+Ejercicio 6: tamaño de muestra para comparar dos proporciones
+Valores hipotéticos de planificación; no proceden de datos reales.
+
+p comparación = 0.40 | p lectura = 0.60 | diferencia = 0.20
+OR planificada (lectura vs. comparación) = 2.2500
+alfa = 0.05 (bilateral) | potencia objetivo = 0.80
+
+
+     Two-sample comparison of proportions power calculation
+
+              n = 96.92364
+             p1 = 0.4
+             p2 = 0.6
+      sig.level = 0.05
+          power = 0.8
+    alternative = two.sided
+
+NOTE: n is number in *each* group
+
+
+n exacto por grupo = 96.92364
+n por grupo redondeado = 97 | total con datos completos = 194
+Potencia con n = 97 por grupo: 0.80031
+Potencia con n = 96 por grupo: 0.79618 (inferior al objetivo)
+
+Pérdidas previstas = 10 %
+Reclutar por grupo = ceiling(97 / 0.90) = 108 | total = 216
+Completos esperados por grupo = 97.2 (>= 97)
+Verificaciones de entradas, redondeo y potencia: superadas
+
+=== SECCIÓN secciones/ejercicio_06.qmd ===
+# Ejercicio 6
+
+## Diseño e hipótesis de planificación
+
+Se plantea un estudio hipotético con dos grupos independientes del mismo tamaño, preferiblemente asignados al azar: un grupo de comparación y un grupo que lee un rato antes de dormir. El desenlace es binario, «reducción del estrés: sí/no», medido con el mismo criterio en ambos grupos (por ejemplo, un cuestionario y un umbral fijados de antemano). Se supone que el $40\,\%$ de los participantes del grupo de comparación ($p_1=0{,}40$) y el $60\,\%$ del grupo de lectura ($p_2=0{,}60$) presentan reducción del estrés según el criterio definido de antemano. Estos valores son hipótesis de planificación, no datos reales.
+
+Se contrasta $H_0:p_1=p_2$ frente a $H_1:p_1\neq p_2$ con nivel de significación $\alpha=0{,}05$ y potencia $0{,}80$. El contraste bilateral es una elección de planificación: no presupone el sentido del efecto, aunque se espere una reducción. Con la aproximación normal que usa `power.prop.test()`, el tamaño por grupo es
+
+$$
+n=\frac{\left[z_{1-\alpha/2}\sqrt{2\bar p\bar q}+z_{1-\beta}\sqrt{p_1q_1+p_2q_2}\right]^2}{(p_1-p_2)^2},
+\qquad \bar p=\frac{p_1+p_2}{2},\quad q=1-p.
+$$
+
+## Código utilizado
+
+El siguiente extracto literal de `ejercicio_06.R` calcula los tamaños, las potencias y el reclutamiento; el script completo solo añade la escritura de la salida en `resultados/ejercicio_06.txt`.
+
+```{r}
+#| echo: false
+#| output: asis
+lineas <- readLines("ejercicio_06.R", encoding = "UTF-8")
+inicio <- grep("^# --- INICIO CODIGO ---$", lineas) + 1L
+fin <- grep("^# --- FIN CODIGO ---$", lineas) - 1L
+stopifnot(length(inicio) == 1L, length(fin) == 1L, inicio <= fin)
+cat("```{.r}\n", paste(lineas[inicio:fin], collapse = "\n"), "\n```\n", sep = "")
+```
+
+## Resultados
+
+| Cálculo | Por grupo | Total |
+|:---|---:|---:|
+| Tamaño sin redondear (aprox. normal) | 96,92364 | — |
+| Con datos completos (redondeo al alza) | 97 | 194 |
+| A reclutar con 10 % de pérdidas: $\lceil 97/0{,}90\rceil$ | 108 | 216 |
+
+Con $n=97$ por grupo, la potencia es $0{,}80031$; con $96$ sería $0{,}79618$, inferior al objetivo, por lo que se redondea hacia arriba. Con $108$ reclutados por grupo y $10\,\%$ de pérdidas se esperan $97{,}2$ participantes completos por grupo: es un valor esperado, no una garantía de obtener al menos $97$ en cada grupo.
+
+## Interpretación y limitaciones
+
+La potencia de $80\,\%$ es la probabilidad de rechazar $H_0$ al nivel $5\,\%$ si las proporciones verdaderas fueran exactamente $0{,}40$ y $0{,}60$ (diferencia de $0{,}20$, $\mathrm{OR}=2{,}25$); no es la probabilidad de que la hipótesis sea cierta. El resultado depende del diseño y de los parámetros: una diferencia menor, mayor potencia, $\alpha$ más estricto o más pérdidas exigen más participantes.
+
+El ajuste por pérdidas del $10\,\%$ es otra hipótesis de planificación. Supone pérdidas similares en ambos grupos y no relacionadas con el desenlace; si fueran mayores o selectivas, la potencia podría disminuir y aparecer sesgo que el tamaño de muestra no corrige.
+
+Si se midiera a las mismas personas antes y después, las observaciones estarían pareadas y no serían independientes. Habría que usar otro cálculo (por ejemplo, una prueba de McNemar) con información sobre los pares, como la proporción de pares discordantes. Además, sin grupo de comparación, el cambio antes-después no separaría el efecto de leer de otros factores. El cálculo presentado se limita a dos grupos independientes con las hipótesis indicadas.
+
+=== NOTA: en el informe, el bloque de código entre '# --- INICIO CODIGO ---' y '# --- FIN CODIGO ---' se inserta literalmente; las líneas posteriores solo guardan la salida. ===
+
+````
+
+### `ejercicio_06_revision_2.txt` {.unnumbered}
+
+````text
+A versão corrigida resolve os dois problemas obrigatórios da revisão anterior. Não identifiquei novos erros que exijam correção. Esta avaliação usa exclusivamente o conteúdo fornecido; não houve execução independente.
+
+1. **Cálculos:** corretos e coerentes com a aproximação normal apresentada. O tamanho sem arredondamento é aproximadamente \(96{,}92364\) por grupo; arredondar para cima resulta em **97 por grupo e 194 participantes com dados completos**. As potências informadas, \(0{,}80031\) para 97 e \(0{,}79618\) para 96, são consistentes com esse cálculo. A OR planejada também está correta: \((0{,}60/0{,}40)/(0{,}40/0{,}60)=2{,}25\).
+
+2. **Desenho:** dois grupos independentes, com tamanhos iguais e desfecho binário, são compatíveis com `power.prop.test()`. As proporções e os tamanhos previstos permitem uma aproximação normal razoável. A aleatorização é adequada para sustentar uma interpretação causal, sujeita às demais condições do estudo. A ressalva sobre observações pareadas e a necessidade de informações sobre pares discordantes está correta.
+
+3. **Interpretação da potência:** correta. O texto a apresenta como probabilidade de rejeitar a hipótese nula sob as proporções verdadeiras especificadas, sem confundi-la com a probabilidade de uma hipótese ser verdadeira. A escolha bilateral está bem explicada. Os 40% e 60% agora representam claramente **proporções de participantes com redução do estresse**, não intensidades dessa redução.
+
+4. **Perdas:** o ajuste está correto:
+   \[
+   \left\lceil97/0{,}90\right\rceil=108
+   \]
+   por grupo, totalizando **216 recrutados**. A distinção entre os 97,2 casos completos esperados e uma garantia de atingir 97 está correta. A potência calculada corresponde a 97 observações completas por grupo; o recrutamento de 108 não garante essa potência diante de perdas aleatórias. O texto já fornece as ressalvas necessárias, inclusive sobre possível viés por perdas seletivas.
+
+5. **Código e reprodutibilidade:** o código fornecido é coerente com a saída apresentada, usa apenas R base e contém verificações úteis de arredondamento, potência e resultados. Como não há simulação, não é necessária uma semente. A OR e sua verificação agora estão dentro do trecho incluído no relatório. Os caminhos relativos dependem dos diretórios de execução: o script documenta a execução desde a raiz do repositório; a leitura feita pelo Quarto pressupõe acesso a `ejercicio_06.R` no diretório de trabalho correspondente. Não há evidência de erro nesses caminhos no material apresentado.
+
+6. **Rubrica e extensão:** os dois componentes estão contemplados: código utilizado e interpretação. Há conteúdo suficiente para justificar a resposta ao enunciado, sem prometer uma pontuação específica. A extensão aproximada de duas páginas depende da formatação; não é possível confirmar paginação ou compilação do PDF a partir destes trechos. O bloco de código é o principal elemento a conferir na revisão visual.
+
+7. **Precisão e apresentação:** restam apenas sugestões opcionais:
+   
+   - Substituir `n_exacto` e a mensagem “n exacto” por “sin redondear”, para manter a terminologia alinhada à natureza aproximada do método.
+   - Explicitar que o grupo de comparação não realiza a leitura proposta.
+   - Descrever a diferença de \(0{,}20\) também como **20 pontos percentuais**.
+   - Incorporar esta revisão ao registro de IA, distinguindo a avaliação documental da saída de execução fornecida e das verificações efetivamente realizadas pelo estudante.
+
+Não há correções obrigatórias pendentes no conteúdo apresentado.
+
+VEREDITO: APROVADO — sem correções obrigatórias pendentes
+````
+
+
+## Diagramación del documento único {.unnumbered}
+
+{{< include ia/diagramacion.md >}}

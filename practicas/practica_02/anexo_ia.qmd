@@ -1,5 +1,5 @@
 ---
-title: "Anexo de inteligencia artificial — Práctica 2, ejercicios 1 a 4"
+title: "Anexo de inteligencia artificial — Práctica 2, ejercicios 1 a 6"
 subtitle: "Diálogos disponibles y revisión independiente"
 format:
   html:
@@ -21,3 +21,7 @@ Este anexo conserva los registros y el informe de revisión facilitado. Los diá
 {{< include ia/ejercicio_03.md >}}
 
 {{< include ia/ejercicio_04.md >}}
+
+{{< include ia/ejercicio_05.md >}}
+
+{{< include ia/ejercicio_06.md >}}

@@ -24,7 +24,7 @@ format:
     latex-auto-install: false
     header-includes:
       - "\\babelprovide[import,main]{spanish}"
-      - "\\DeclareUnicodeCharacter{2212}{\\ensuremath{-}}"
+      - "\\ifdefined\\DeclareUnicodeCharacter\\DeclareUnicodeCharacter{2212}{\\ensuremath{-}}\\fi"
     crossref:
       fig-title: Figura
       tbl-title: Tabla
