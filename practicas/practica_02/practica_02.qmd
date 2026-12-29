@@ -1,11 +1,18 @@
 ---
-title: "Práctica 2"
-subtitle: "Modelado Estadístico de Datos"
+title: "Práctica 2 — Modelado Estadístico de Datos"
+subtitle: "Universidad Nacional de Educación a Distancia (UNED) · Máster Universitario en Ciencia de Datos · Curso académico 2026-2027"
 author: "Thiago Rodrigues Alves da Silva"
 filters:
   - secciones/quiebres_codigo.lua
 format:
+  html:
+    toc: true
+    toc-depth: 1
+    toc-title: "Índice"
   pdf:
+    toc: true
+    toc-depth: 1
+    toc-title: "Índice"
     pdf-engine: xelatex
     mainfont: "DejaVu Serif"
     monofont: "DejaVu Sans Mono"
@@ -17,14 +24,11 @@ format:
       - "\\sloppy"
       - "\\let\\verbatim\\relax\\let\\endverbatim\\relax"
       - "\\lstnewenvironment{verbatim}{\\lstset{breaklines=true,breakatwhitespace=false}}{}"
-
 ---
 
-Universidad Nacional de Educación a Distancia (UNED)
-
-Máster Universitario en Ciencia de Datos
-
-Curso académico 2026-2027
+```{=latex}
+\newpage
+```
 
 {{< include secciones/ejercicio_01.qmd >}}
 
@@ -37,6 +41,35 @@ Curso académico 2026-2027
 {{< include secciones/ejercicio_05.qmd >}}
 
 {{< include secciones/ejercicio_06.qmd >}}
+
+```{=latex}
+\clearpage
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+\rule{0.85\textwidth}{0.6pt}\\[1.5em]
+{\Large\textbf{Fin del cuerpo principal de la práctica}}\\[0.9em]
+{\normalsize A continuación se incluyen los anexos documentales:\\[0.4em]
+Resumen de uso de inteligencia artificial\\[0.2em]
+Anexo A: Código fuente\\[0.2em]
+Anexo B: Registro de utilización de inteligencia artificial}\\[0.9em]
+{\small Repositorio completo: \texttt{https://github.com/thiagoras/uned-med}}\\[1.5em]
+\rule{0.85\textwidth}{0.6pt}
+\end{center}
+\vspace*{\fill}
+\clearpage
+```
+
+```{=html}
+<hr style="margin: 3em 0; border: 0; border-top: 2px solid #444;">
+<div style="text-align: center; margin: 2em 0 3em 0;">
+  <h2>Fin del cuerpo principal de la práctica</h2>
+  <p>A continuación se incluyen los anexos documentales:<br>
+  Resumen de uso de inteligencia artificial · Anexo A: Código fuente · Anexo B: Registro de utilización de inteligencia artificial</p>
+  <p><small>Repositorio completo: <a href="https://github.com/thiagoras/uned-med">https://github.com/thiagoras/uned-med</a></small></p>
+</div>
+<hr style="margin: 3em 0; border: 0; border-top: 2px solid #444;">
+```
 
 {{< include secciones/resumen_ia.qmd >}}
 

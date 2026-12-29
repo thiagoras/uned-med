@@ -86,4 +86,32 @@ Se houver limite de uso, falha de integração ou impossibilidade de resolver um
 Ao concluir, produza um texto em português para colar no ChatGPT Desktop com o exemplo, tabelas essenciais, resultados, conclusão, limitações, correções, arquivos alterados e o veredito literal do Agy. Explicite que o Codex executou o código e o Agy revisou o material textual fornecido.
 ```
 
-Este prompt se incorporó al registro durante la diagramación a partir de la conversación disponible. La respuesta final de Codex para el estudiante queda representada por la síntesis y los resultados de ejecución de este registro; la transcripción literal completa de esa respuesta queda pendiente.
+Este prompt se incorporó al registro durante la diagramación a partir de la conversación disponible. La respuesta final literal de Codex para el estudiante se conserva a continuación.
+
+## Respuesta final literal de Codex recuperada de la conversación
+
+````text
+O Agy revisou a versão final e emitiu o veredito literal **“APROVADO — sem correções obrigatórias pendentes”**. A chamada final retornou `SUCCESS`, resposta iniciada por `AGY_OK` e nenhuma ação negada identificada.
+
+Texto para colar no ChatGPT Desktop:
+
+> O exercício 5 usa um exemplo hipotético de recepção de pacotes Wi-Fi para ilustrar o paradoxo de Simpson.
+>
+> | Congestão | Método 0 | Método 1 |
+> |---|---:|---:|
+> | Baixa | 72/90 = 80% | 9/10 = 90% |
+> | Alta | 1/10 = 10% | 27/90 = 30% |
+> | Agregado | 73/100 = 73% | 36/100 = 36% |
+>
+> O método 1 apresenta maior proporção de recebimento nos dois estratos, mas menor proporção no agregado. Ele concentra 90% dos pacotes na faixa de congestão alta, enquanto o método 0 concentra nela 10%.
+>
+> A regressão logística estimou uma OR de 0,208 sem ajuste e 3,029 após incluir congestão. O IC de Wald de 95% para a OR ajustada foi aproximadamente [0,67; 13,63], com \(p=0,149\), indicando ampla incerteza. A LDA foi ajustada sem e com congestão, e a comparação utilizou probabilidades posteriores.
+>
+> A logística foi proposta para interpretar a associação condicional neste exemplo. Os preditores binários não satisfazem a hipótese de normalidade gaussiana intragrupo da LDA. O modelo logístico aditivo supõe uma OR comum entre estratos, e a independência dos pacotes é uma simplificação. Os dados são construídos e a inversão descreve associações, sem demonstrar causalidade.
+>
+> Na primeira revisão, o Agy pediu a apresentação da incerteza, a LDA sem ajuste, a hipótese de covariância comum e maior precisão na conclusão. Essas correções foram incorporadas. O Codex executou o código; o Agy revisou o material textual fornecido e concluiu: **“APROVADO — sem correções obrigatórias pendentes”**.
+
+Os arquivos principais são o [script](/home/thiago/edu/uned/med/practicas/practica_02/ejercicio_05.R), os [resultados](/home/thiago/edu/uned/med/practicas/practica_02/resultados/ejercicio_05.txt), a [seção do relatório](/home/thiago/edu/uned/med/practicas/practica_02/secciones/ejercicio_05.qmd) e o [registro de IA](/home/thiago/edu/uned/med/practicas/practica_02/ia/ejercicio_05.md). As solicitações e respostas das duas revisões foram salvas em `ia/`, com os hashes da versão aprovada.
+
+O relatório compilou em [PDF](/home/thiago/edu/uned/med/_output/practicas/practica_02/practica_02.pdf) e [HTML](/home/thiago/edu/uned/med/_output/practicas/practica_02/practica_02.html), e o [anexo de IA](/home/thiago/edu/uned/med/_output/practicas/practica_02/anexo_ia.html) foi gerado. A revisão pessoal do estudante permanece pendente.
+````

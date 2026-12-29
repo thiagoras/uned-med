@@ -1,3 +1,7 @@
+```{=latex}
+\newpage
+```
+
 # Ejercicio 2
 
 **b) Falso.** La equivalencia asintótica corresponde a $G^2$ y $z^2$.
@@ -57,7 +61,7 @@ El ejemplo ilustra la distinción y el resultado asintótico fundamenta
 la respuesta.
 
 
-El siguiente extracto comprueba la igualdad para la tabla hipotética. El script completo figura en el anexo de código.
+El siguiente extracto comprueba la igualdad para la tabla hipotética. El script completo está disponible en el repositorio del proyecto (véase el Anexo A).
 
 ```r
 pearson <- chisq.test(observadas, correct = FALSE)

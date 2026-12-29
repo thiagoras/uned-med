@@ -28,7 +28,7 @@ donde $\mu_i$ es el número esperado de pérdidas, $t_i$ los minutos observados,
 El ejemplo muestra confusión porque la comparación cruda mezcla grupos con distinta distribución de congestión. La familia Poisson no impide este fenómeno. Los datos son ilustrativos construidos, con independencia y tasas constantes dentro de cada combinación de condiciones.
 
 
-El siguiente extracto muestra el ajuste por congestión; el script completo figura en el anexo de código.
+El siguiente extracto muestra el ajuste por congestión; el script completo está disponible en el repositorio del proyecto (véase el Anexo A).
 
 ```r
 ajustado <- glm(perdidos ~ lejos + congestion_alta + offset(log(minutos)),

@@ -9,7 +9,8 @@
 ## Solicitud del estudiante a Codex
 
 ```text
-mudei o modelo para gpt-6.2-sol medium Na raiz ~/edu/uned/med, leia AGENTS.md, o enunciado da prática 2 e a
+mudei o modelo para gpt-6.2-sol medium.
+Na raiz ~/edu/uned/med, leia AGENTS.md, o enunciado da prática 2 e a
 estrutura atual do relatório e do anexo de IA. Trabalhe no exercício 2.
 
 O enunciado afirma que, numa tabela 2 × 2, o valor da estatística z

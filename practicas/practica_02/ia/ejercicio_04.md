@@ -112,7 +112,7 @@ Complete secciones/ejercicio_04.qmd com:
 - resultados dos dois métodos;
 - comparação, interpretação e conclusão.
 
-Procure usar duas páginas para a resolução, Priorize legibilidade e
+Procure usar duas páginas para a resolução. Priorize legibilidade e
 evite tabelas ou gráficos redundantes.
 
 7. Registro de IA e verificação

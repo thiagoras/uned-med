@@ -10,7 +10,7 @@
 
 ## Solicitud literal
 
-> entendi, dessa vez não vamos pedir ao codex ou agy, faça vc mesmo essa resolução do exerciio 3
+> entendi, dessa vez não vamos pedir ao codex ou agy, termine a implementação do exercício 3 localmente
 
 ## Contexto e integración de la conversación
 
@@ -30,6 +30,6 @@ Se creó ejercicio_03.R y se ejecutó con Rscript desde la raíz de una copia te
 
 Solicitud literal del estudiante:
 
-> o esforço de raciionio foi medium para gpt-6.1 sol
+> o esforço de raciocínio foi medium para gpt-6.1 sol
 
 Se actualizó la identificación de esta resolución a GPT-6.1 Sol, Medium, con el esfuerzo confirmado por el estudiante.

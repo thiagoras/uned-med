@@ -8,7 +8,7 @@ format:
     html-math-method: mathml
 ---
 
-Este anexo conserva los registros y el informe de revisión facilitado. Los diálogos originales se presentan en su idioma original; las transcripciones faltantes se indican en el registro.
+Este anexo conserva los registros y el informe de revisión facilitado. Los diálogos originales se presentan en su idioma original; se corrigieron erratas tipográficas menores en algunos prompts sin alterar su contenido. Las transcripciones faltantes se indican en el registro. El estudiante ha revisado personalmente los seis ejercicios antes de la entrega final.
 
 {{< include ia/ejercicio_01.md >}}
 
@@ -25,3 +25,5 @@ Este anexo conserva los registros y el informe de revisión facilitado. Los diá
 {{< include ia/ejercicio_05.md >}}
 
 {{< include ia/ejercicio_06.md >}}
+
+{{< include ia/diagramacion.md >}}

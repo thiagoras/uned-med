@@ -1,3 +1,7 @@
+```{=latex}
+\newpage
+```
+
 # Ejercicio 6
 
 ## Diseño e hipótesis de planificación
@@ -13,7 +17,7 @@ $$
 
 ## Código utilizado
 
-El siguiente extracto de `ejercicio_06.R` muestra el cálculo del tamaño y del reclutamiento; el código completo figura en el anexo de código.
+El siguiente extracto de `ejercicio_06.R` muestra el cálculo del tamaño y del reclutamiento; el código completo figura en el Anexo A de código.
 
 ```r
 # Extracto: cálculo con dos proporciones independientes.
