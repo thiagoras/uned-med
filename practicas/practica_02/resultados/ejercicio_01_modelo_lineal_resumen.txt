@@ -1,0 +1,47 @@
+Modelo logístico lineal preliminar: Y ~ distancia_m
+Convergencia: TRUE
+Rango de probabilidades ajustadas: 0.08435515 0.974677
+
+
+Call:
+glm(formula = Y ~ distancia_m, family = binomial(link = "logit"),
+    data = dados, na.action = na.fail)
+
+Coefficients:
+             Estimate Std. Error z value Pr(>|z|)
+(Intercept)  3.858703   0.043598   88.51   <2e-16 ***
+distancia_m -0.208111   0.002326  -89.48   <2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 40463  on 29999  degrees of freedom
+Residual deviance: 27226  on 29998  degrees of freedom
+AIC: 27230
+
+Number of Fisher Scoring iterations: 5
+
+
+Coeficientes y odds ratios:
+       termo  estimativa  odds_ratio
+ (Intercept)  3.85870328 47.40384201
+ distancia_m -0.20811087  0.81211699
+
+Comparación con probabilidades verdaderas de la simulación:
+ distancia_m recebimento_estimado perda_estimada
+           2           0.96900613    0.030993869
+           5           0.94364872    0.056351285
+          10           0.85539959    0.144600407
+          15           0.67634830    0.323651698
+          20           0.42469866    0.575301340
+          25           0.20684180    0.793158198
+          29           0.10187965    0.898120354
+ recebimento_verdadeiro_simulacao perda_verdadeira_simulacao
+                      0.943959044                0.056040956
+                      0.924141820                0.075858180
+                      0.858148935                0.141851065
+                      0.710949503                0.289050497
+                      0.450166003                0.549833997
+                      0.182425524                0.817574476
+                      0.063924107                0.936075893

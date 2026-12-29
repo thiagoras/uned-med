@@ -1,0 +1,50 @@
+Modelo logístico cuadrático preliminar: Y ~ distancia_m + I(distancia_m^2)
+Convergencia: TRUE
+Avisos del ajuste: ninguno
+Rango de probabilidades ajustadas: 0.05027246 0.9487304
+
+
+Call:
+glm(formula = Y ~ distancia_m + I(distancia_m^2), family = binomial(link = "logit"),
+    data = dados, na.action = na.fail)
+
+Coefficients:
+                   Estimate Std. Error z value Pr(>|z|)
+(Intercept)       3.0042583  0.0736558  40.788   <2e-16 ***
+distancia_m      -0.0822848  0.0096755  -8.504   <2e-16 ***
+I(distancia_m^2) -0.0038605  0.0002967 -13.013   <2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 40463  on 29999  degrees of freedom
+Residual deviance: 27059  on 29997  degrees of freedom
+AIC: 27065
+
+Number of Fisher Scoring iterations: 5
+
+
+Coeficientes:
+            termo    estimativa
+      (Intercept)  3.0042583166
+      distancia_m -0.0822847893
+ I(distancia_m^2) -0.0038605308
+
+Comparación con el modelo lineal y la verdad de la simulación:
+ distancia_m recepcao_linear perda_linear recepcao_quadratica perda_quadratica
+           2      0.96900613  0.030993869         0.943972089      0.056027911
+           5      0.94364872  0.056351285         0.923883513      0.076116487
+          10      0.85539959  0.144600407         0.857582847      0.142417153
+          15      0.67634830  0.323651698         0.711230349      0.288769651
+          20      0.42469866  0.575301340         0.453720396      0.546279604
+          25      0.20684180  0.793158198         0.187598112      0.812401888
+          29      0.10187965  0.898120354         0.067313583      0.932686417
+ recepcao_verdadeira_simulacao perda_verdadeira_simulacao
+                   0.943959044                0.056040956
+                   0.924141820                0.075858180
+                   0.858148935                0.141851065
+                   0.710949503                0.289050497
+                   0.450166003                0.549833997
+                   0.182425524                0.817574476
+                   0.063924107                0.936075893

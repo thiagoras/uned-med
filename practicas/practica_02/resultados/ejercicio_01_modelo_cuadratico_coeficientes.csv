@@ -1,0 +1,4 @@
+"termo","estimativa"
+"(Intercept)",3.0042583165728
+"distancia_m",-0.0822847892512512
+"I(distancia_m^2)",-0.00386053082704022

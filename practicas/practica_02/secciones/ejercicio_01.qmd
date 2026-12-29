@@ -17,4 +17,48 @@ Después se generó $Y_i$ como una variable de Bernoulli de probabilidad $p_i$: 
 
 Con la semilla 20261229, la ejecución produjo una proporción de recepción de 0,596567 y de pérdida de 0,403433. Las probabilidades observadas oscilaron entre 0,047428 y 0,948628; se comprobó que todas pertenecían a $[0,1]$, que $Y$ solo tomaba los valores 0 y 1 y que las probabilidades eran decrecientes al ordenar las distancias. El resumen completo, las primeras filas y los datos están en `resultados/`. Estas son comprobaciones de la simulación realizada con Codex, pendientes de revisión por el estudiante.
 
-Esta fase no incluye ajuste ni selección de modelos, ni análisis de residuos; quedan pendientes para completar el ejercicio.
+## Primer modelo logístico lineal preliminar
+
+Se ajustó, mediante `glm` con familia binomial y enlace logit, un primer modelo con la distancia como única variable explicativa y $Y$ como respuesta:
+
+$$
+\operatorname{logit}(\widehat{p}) = 3{,}85870 - 0{,}20811d.
+$$
+
+El ajuste convergió. El intercepto es el logaritmo de las *odds* estimadas de recepción a distancia cero, fuera del intervalo simulado, por lo que no debe interpretarse como una observación. Por cada metro adicional, las *odds* estimadas se multiplican por $\exp(-0{,}20811) = 0{,}81212$, una disminución relativa aproximada del 18,79 %. Esta variación se refiere a las *odds* y no a una reducción constante de la probabilidad.
+
+| Distancia (m) | Recepción estimada | Pérdida estimada | Recepción verdadera de la simulación | Pérdida verdadera de la simulación |
+|---:|---:|---:|---:|---:|
+| 2 | 0,9690 | 0,0310 | 0,9440 | 0,0560 |
+| 5 | 0,9436 | 0,0564 | 0,9241 | 0,0759 |
+| 10 | 0,8554 | 0,1446 | 0,8581 | 0,1419 |
+| 15 | 0,6763 | 0,3237 | 0,7109 | 0,2891 |
+| 20 | 0,4247 | 0,5753 | 0,4502 | 0,5498 |
+| 25 | 0,2068 | 0,7932 | 0,1824 | 0,8176 |
+| 29 | 0,1019 | 0,8981 | 0,0639 | 0,9361 |
+
+Las probabilidades verdaderas se calcularon con la ecuación conocida de generación y no se utilizaron como variables explicativas. En los 30 000 paquetes, las probabilidades ajustadas estuvieron entre 0,08436 y 0,97468. El logit generador es cuadrático, mientras que este primer ajuste es lineal: la comparación anterior ilustra discrepancias, pero no constituye por sí sola una evaluación completa del ajuste. Quedan pendientes la selección de un modelo final y el análisis de residuos. Las comprobaciones fueron realizadas con Codex y están pendientes de revisión por el estudiante.
+
+## Segundo modelo logístico cuadrático preliminar
+
+Se ajustó un segundo modelo binomial con enlace logit, empleando $Y$ como respuesta y la distancia y su cuadrado como variables explicativas. El ajuste dio
+
+$$
+\operatorname{logit}(\widehat{p})=3{,}00426-0{,}08228d-0{,}003861d^2.
+$$
+
+El algoritmo convergió sin avisos. Las probabilidades ajustadas de los 30 000 paquetes se encontraron entre 0,05027 y 0,94873; se comprobó que todas eran finitas y pertenecían a $[0,1]$. Los siguientes valores se refieren a la probabilidad de recepción; las probabilidades de pérdida, iguales a su complemento, se conservan en el archivo de comparación.
+
+| Distancia (m) | Modelo lineal | Modelo cuadrático | Verdadera en la simulación |
+|---:|---:|---:|---:|
+| 2 | 0,9690 | 0,9440 | 0,9440 |
+| 5 | 0,9436 | 0,9239 | 0,9241 |
+| 10 | 0,8554 | 0,8576 | 0,8581 |
+| 15 | 0,6763 | 0,7112 | 0,7109 |
+| 20 | 0,4247 | 0,4537 | 0,4502 |
+| 25 | 0,2068 | 0,1876 | 0,1824 |
+| 29 | 0,1019 | 0,0673 | 0,0639 |
+
+![Probabilidades de recepción estimadas y curva verdadera de la simulación.](resultados/ejercicio_01_modelos_comparacion.png){#fig-ej01-comparacion width=80%}
+
+La curva verdadera se conoce únicamente porque se han simulado los datos; no se empleó como variable explicativa. En esta simulación, la curva cuadrática estimada aparece cercana a la verdadera, lo que es coherente con la forma cuadrática empleada para generar los datos. Esta proximidad no valida por sí sola el modelo ni sustituye el análisis gráfico y numérico de residuos. Ambos ajustes son preliminares y sigue pendiente la selección de un modelo final. Las comprobaciones fueron realizadas con Codex y están pendientes de revisión por el estudiante.
