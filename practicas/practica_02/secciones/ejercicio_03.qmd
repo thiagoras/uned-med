@@ -1,3 +1,28 @@
+```{=latex}
+\newpage
+```
+
 # Ejercicio 3
 
-Pendiente de realización.
+**b) Falso.** La confusión puede aparecer en una regresión de Poisson. Si una variable asociada con la exposición también influye en la tasa del evento y se omite del análisis, la asociación estimada puede quedar distorsionada. En este ejemplo, la congestión es una condición previa que influye en las pérdidas.
+
+Consideremos un ejemplo construido de pérdidas Wi-Fi, con igual tasa de envío de paquetes por minuto. Supongamos que los clientes lejanos se observan principalmente durante periodos congestionados y los cercanos durante periodos tranquilos.
+
+| Distancia | Congestión | Minutos | Pérdidas | Pérdidas/min |
+|:---|:---|---:|---:|---:|
+| Cerca | Baja | 90 | 90 | 1 |
+| Cerca | Alta | 10 | 30 | 3 |
+| Lejos | Baja | 10 | 20 | 2 |
+| Lejos | Alta | 90 | 540 | 6 |
+
+Las tasas agregadas son $120/100=1{,}2$ cerca y $560/100=5{,}6$ lejos. Sin ajustar por congestión, su razón es $5{,}6/1{,}2\approx4{,}67$. En cambio, dentro de cada nivel de congestión, la razón lejos/cerca es 2.
+
+Para los recuentos agregados, el modelo ajustado es
+
+$$
+\log(\mu_i)=\log(t_i)+\beta_0+\beta_1D_i+\beta_2C_i,
+$$
+
+donde $\mu_i$ es el número esperado de pérdidas, $t_i$ los minutos observados, $D_i=1$ indica distancia lejana y $C_i=1$ congestión alta. El término $\log(t_i)$ es un *offset* con coeficiente fijado en 1 que permite comparar tasas. El ajuste en R proporciona $\exp(\hat\beta_1)=2$, frente a 4,67 en el modelo que omite la congestión.
+
+El ejemplo muestra confusión porque la comparación cruda mezcla grupos con distinta distribución de congestión. La familia Poisson no impide este fenómeno. Los datos son ilustrativos construidos, con independencia y tasas constantes dentro de cada combinación de condiciones.
