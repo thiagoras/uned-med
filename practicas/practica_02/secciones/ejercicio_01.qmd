@@ -1,3 +1,20 @@
 # Ejercicio 1
 
-Pendiente de realización.
+## Simulación inicial de paquetes Wi-Fi
+
+Se generaron 30 000 paquetes hipotéticos. La distancia $d_i$ entre el cliente y el punto de acceso se simuló mediante una distribución uniforme entre 1 y 30 metros. Para cada paquete se definió una probabilidad de recepción $p_i$ mediante
+
+$$
+\operatorname{logit}(p_i) = \log\left(\frac{p_i}{1-p_i}\right)
+= 3 - 0{,}08d_i - 0{,}004d_i^2,
+\qquad
+p_i = \frac{1}{1+\exp[-(3-0{,}08d_i-0{,}004d_i^2)]}.
+$$
+
+La presencia de $d_i^2$ introduce curvatura en el logit. Su derivada respecto a la distancia es $-0{,}08-0{,}008d_i$, negativa en todo el intervalo considerado; como la transformación logística es creciente, la probabilidad de recepción disminuye al aumentar la distancia. Los coeficientes son una elección para generar datos hipotéticos, no estimaciones de una red real.
+
+Después se generó $Y_i$ como una variable de Bernoulli de probabilidad $p_i$: 1 representa un paquete recibido y 0 uno perdido. Se supuso independencia entre paquetes condicionada a sus distancias. Esta es una simplificación: en una red real, interferencias, obstáculos y condiciones compartidas pueden producir dependencia y afectar a la recepción.
+
+Con la semilla 20261229, la ejecución produjo una proporción de recepción de 0,596567 y de pérdida de 0,403433. Las probabilidades observadas oscilaron entre 0,047428 y 0,948628; se comprobó que todas pertenecían a $[0,1]$, que $Y$ solo tomaba los valores 0 y 1 y que las probabilidades eran decrecientes al ordenar las distancias. El resumen completo, las primeras filas y los datos están en `resultados/`. Estas son comprobaciones de la simulación realizada con Codex, pendientes de revisión por el estudiante.
+
+Esta fase no incluye ajuste ni selección de modelos, ni análisis de residuos; quedan pendientes para completar el ejercicio.

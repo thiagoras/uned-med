@@ -1,0 +1,27 @@
+Semilla: 20261229
+Número de paquetes: 30000
+
+Primeras seis filas:
+ distancia_m probabilidad Y
+  21.2046589   0.37873453 1
+   1.8315942   0.94480225 1
+   7.1188274   0.90271684 1
+  14.4332270   0.73342499 1
+  24.1859012   0.21845318 0
+  23.3478985   0.25954604 0
+
+Proporción recibida: 0.5965667
+Proporción perdida:  0.4034333
+
+Resumen por distancia (metros):
+ distancia_m paquetes proporcion_recibidos proporcion_perdidos
+       [1,5]     4266           0.93975621         0.060243788
+      (5,10]     5239           0.89253674         0.107463256
+     (10,15]     5148           0.78982129         0.210178710
+     (15,20]     5076           0.59160757         0.408392435
+     (20,25]     5063           0.31285799         0.687142011
+     (25,30]     5208           0.10733487         0.892665131
+
+Rango observado de probabilidades: 0.04742796 0.9486276
+Valores observados de Y: 0 1
+Comprobaciones de rango, valores binarios y monotonía: superadas.
