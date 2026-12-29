@@ -21,3 +21,7 @@ Curso académico 2026-2027
 {{< include secciones/ejercicio_05.qmd >}}
 
 {{< include secciones/ejercicio_06.qmd >}}
+
+# Anexo de inteligencia artificial {.unnumbered}
+
+Se adjunta el anexo independiente `anexo_ia.html`, que conserva los registros y el informe de revisión disponible e identifica las transcripciones pendientes.

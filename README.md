@@ -7,7 +7,7 @@ Repositorio de trabajo de la asignatura Modelado Estadístico de Datos, curso 20
 - `practicas/practica_01/enunciado.pdf`: enunciado de la práctica.
 - `practicas/practica_01/practica_01.qmd`: documento principal; `secciones/` contiene una sección por ejercicio.
 - `practicas/practica_01/ejercicio_*.R`: scripts y pruebas; `resultados/`: salidas y figuras; `ia/`: documentación académica de IA.
-- `practicas/practica_02/`: enunciado, documento Quarto y seis secciones pendientes; `resultados/` e `ia/` quedan preparados para los resultados y registros futuros.
+- `practicas/practica_02/`: enunciado, documento Quarto y secciones por ejercicio; los ejercicios 1 a 3 están desarrollados y los ejercicios 4 a 6 están pendientes.
 - `materiales_originales/` dentro de cada práctica: copias de los enunciados con sus nombres originales. `enunciado.pdf` es la copia de referencia de trabajo.
 - `practicas/practica_01/entrega/resultado.pdf`: PDF conservado de la carpeta original del estudiante; su presencia no acredita que se haya enviado.
 - `apuntes/`, `ejemplos/`, `examenes/`: materiales complementarios.
@@ -31,7 +31,7 @@ quarto render practicas/practica_02/practica_02.qmd --to pdf
 quarto render practicas/practica_02/practica_02.qmd --to html
 ```
 
-Cada comando compila únicamente la práctica indicada. Los informes quedan en `_output/practicas/practica_01/` y `_output/practicas/practica_02/`, respectivamente. `quarto render --to pdf` o `quarto render --to html` compila ambas prácticas. La práctica 2 es una plantilla sin ejercicios resueltos. El informe de la práctica 1 lee los resultados existentes: no ejecuta los experimentos al compilar. Desde la raíz del repositorio, para regenerar las salidas del ejercicio 1 y ejecutar las pruebas:
+Cada comando compila únicamente la práctica indicada. Los informes quedan en `_output/practicas/practica_01/` y `_output/practicas/practica_02/`, respectivamente. `quarto render --to pdf` o `quarto render --to html` compila ambas prácticas. El informe de la práctica 1 lee los resultados existentes: no ejecuta los experimentos al compilar. Desde la raíz del repositorio, para regenerar las salidas del ejercicio 1 y ejecutar las pruebas:
 
 ```sh
 cd practicas/practica_01
@@ -49,6 +49,30 @@ export XDG_CACHE_HOME=/tmp/med-cache TEXMFVAR=/tmp/med-texmf-var TEXMFCONFIG=/tm
 quarto check
 quarto render --to pdf
 quarto render --to html
+```
+
+Para reproducir el ejercicio 1 de la práctica 2, ejecutar desde la raíz del repositorio y en este orden. Los scripts regeneran sus archivos en `resultados/`; revise antes los resultados si desea conservar alguna versión anterior:
+
+```sh
+Rscript practicas/practica_02/ejercicio_01_simulacion.R
+Rscript practicas/practica_02/ejercicio_01_modelo_linear.R
+Rscript practicas/practica_02/ejercicio_01_modelo_quadratico.R
+Rscript practicas/practica_02/ejercicio_01_diagnostico.R
+```
+
+El segundo script necesita los datos del primero; el tercero utiliza además las salidas del segundo, y el cuarto comprueba los coeficientes de ambos ajustes. Los ejercicios 2 y 3 son independientes. Para reproducirlos desde la raíz:
+
+```sh
+Rscript practicas/practica_02/ejercicio_02.R
+Rscript practicas/practica_02/ejercicio_03.R
+```
+
+El anexo de IA de la práctica 2 se genera en HTML con los comandos siguientes. Incluye los registros de los tres ejercicios, la revisión de Antigravity y las transcripciones pendientes identificadas.
+
+```sh
+quarto render practicas/practica_02/anexo_ia.qmd --to html
+mkdir -p _output/practicas/practica_02
+mv practicas/practica_02/anexo_ia.html _output/practicas/practica_02/anexo_ia.html
 ```
 
 ## Convenciones para las prácticas y la entrega
