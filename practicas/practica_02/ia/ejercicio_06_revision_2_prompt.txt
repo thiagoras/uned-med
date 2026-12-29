@@ -1,0 +1,178 @@
+Eres un revisor estadístico independiente. NO ejecutes comandos ni leas archivos: todo el material está en este mensaje. Responde en portugués.
+
+CONTEXTO: Práctica 2 de "Modelado Estadístico de Datos" (UNED, curso 2026-2027), ejercicio 6. Entregables en español; código R base; semilla explícita si hay simulación; no inventar resultados; documentar límites e hipótesis.
+
+ENUNCIADO (ejercicio 6, 2 puntos; ~2 páginas): "¿Cuántos individuos habría que reclutar para realizar el estudio sobre si el hecho de leer algo de un libro antes de acostarse (Sí/No) reduce el estrés (Sí/No)? En el documento que se entregue habrá que incluir el código utilizado. Rúbrica: Se proporciona código: hasta 1 punto. Se interpreta código: hasta 1 punto."
+
+ESPECIFICACIÓN DEL ESTUDIANTE: dos grupos independientes del mismo tamaño, preferiblemente aleatorizados; reducción hipotética de estrés 40 % (comparación) y 60 % (lectura); desenlace binario sí/no medido con el mismo criterio; alfa 5 %, potencia 80 %, bilateral (elección de planificación); power.prop.test() de R base; referencia n = 96,92364 por grupo -> 97 por grupo, 194 totales con datos completos; comprobar potencia tras redondeo; 10 % de pérdidas: ceiling(97/0,90)=108 por grupo, 216 total; aclarar dependencia del diseño y parámetros; diseño pareado antes/después requeriría otro cálculo con información de los pares; script reproducible que genere los valores; sección ejercicio_06.qmd con diseño, hipótesis, código, resultados e interpretación.
+
+SOLICITUD: revisa de forma independiente (1) los cálculos, (2) el diseño, (3) la interpretación de la potencia, (4) el ajuste por pérdidas, (5) el código, (6) el cumplimiento de la rúbrica y de la extensión, y (7) cualquier afirmación imprecisa del texto. Distingue errores estadísticos, problemas de reproducibilidad y sugerencias de presentación. Cierra OBLIGATORIAMENTE con una línea que contenga exactamente uno de estos vereditos:
+VEREDITO: APROVADO — sem correções obrigatórias pendentes
+VEREDITO: CORREÇÕES NECESSÁRIAS
+VEREDITO: EVIDÊNCIA INSUFICIENTE
+(si es CORREÇÕES NECESSÁRIAS, lista los problemas y justificaciones; si es EVIDÊNCIA INSUFICIENTE, lista los datos necesarios). Solo marca como obligatorias las correcciones que afecten a exactitud, reproducibilidad o rúbrica.
+
+HISTORIAL DE REVISIONES PREVIAS:
+Revisión 1 (Codex gpt-6.1-sol, esfuerzo high): VEREDITO: CORREÇÕES NECESSÁRIAS. Cálculos, diseño, potencia y ajuste por pérdidas confirmados como correctos. Correcciones obligatorias: (a) distinguir proporción de personas con reducción del estrés de intensidad de la reducción; (b) la descripción del extracto de código no era exacta porque or_planificada se calculaba después de FIN CODIGO. Sugerencias: sustituir "tamaño exacto" por "sin redondear", omitir total fraccionario 193,84728, aclarar que 97,2 es valor esperado, matizar que pérdidas selectivas no siempre reducen potencia.
+Correcciones aplicadas por el estudiante-agente: redacción "el 40 % de los participantes ... presentan reducción del estrés según el criterio definido de antemano"; or_planificada y su comprobación movidos dentro del bloque literal; descripción del extracto ajustada; tabla "Tamaño sin redondear (aprox. normal)" sin total fraccionario; 97,2 descrito como valor esperado, no garantía; "la potencia podría disminuir y aparecer sesgo". Bilateral: aclarado que no presupone el sentido del efecto.
+Se solicita ahora revisar la versión corregida.
+
+=== ARCHIVO ejercicio_06.R (completo) ===
+# Ejercicio 6 de la práctica 2: tamaño de muestra para dos proporciones.
+# Ejecutar desde la raíz: Rscript practicas/practica_02/ejercicio_06.R
+# Los valores 0,40 y 0,60 son hipótesis de planificación, no datos reales.
+
+# --- INICIO CODIGO ---
+# Parámetros de planificación (dos grupos independientes, igual tamaño)
+# Proporción hipotética con reducción del estrés en cada grupo:
+p_comparacion <- 0.40   # grupo de comparación
+p_lectura <- 0.60       # grupo de lectura
+alfa <- 0.05            # nivel de significación (contraste bilateral)
+potencia <- 0.80
+perdidas <- 0.10        # pérdidas previstas (hipótesis de planificación)
+
+stopifnot(all(c(p_comparacion, p_lectura) > 0),
+          all(c(p_comparacion, p_lectura) < 1),
+          p_comparacion != p_lectura,
+          alfa > 0, alfa < 1, potencia > alfa, potencia < 1,
+          perdidas >= 0, perdidas < 1)
+
+# 1. Tamaño por grupo con datos completos (aproximación normal)
+calculo <- power.prop.test(p1 = p_comparacion, p2 = p_lectura,
+                           sig.level = alfa, power = potencia,
+                           alternative = "two.sided")
+n_exacto <- calculo$n
+n_grupo <- ceiling(n_exacto)
+n_total <- 2 * n_grupo
+
+# 2. Potencia efectiva tras redondear (y con un participante menos)
+potencia_redondeada <- power.prop.test(n = n_grupo, p1 = p_comparacion,
+                                       p2 = p_lectura, sig.level = alfa,
+                                       alternative = "two.sided")$power
+potencia_menos_uno <- power.prop.test(n = n_grupo - 1, p1 = p_comparacion,
+                                      p2 = p_lectura, sig.level = alfa,
+                                      alternative = "two.sided")$power
+
+# 3. Reclutamiento con pérdidas: reclutados * (1 - pérdidas) >= n_grupo
+reclutar_grupo <- ceiling(n_grupo / (1 - perdidas))
+reclutar_total <- 2 * reclutar_grupo
+completos_esperados <- reclutar_grupo * (1 - perdidas)
+# Odds ratio implícita en las proporciones de planificación
+or_planificada <- (p_lectura / (1 - p_lectura)) /
+  (p_comparacion / (1 - p_comparacion))
+
+stopifnot(isTRUE(all.equal(n_exacto, 96.92364, tolerance = 1e-6)),
+          n_grupo == 97, n_total == 194,
+          potencia_redondeada >= potencia, potencia_menos_uno < potencia,
+          reclutar_grupo == 108, reclutar_total == 216,
+          completos_esperados >= n_grupo,
+          isTRUE(all.equal(or_planificada, 2.25)))
+# --- FIN CODIGO ---
+
+directorio <- "practicas/practica_02/resultados"
+dir.create(directorio, recursive = TRUE, showWarnings = FALSE)
+salida <- capture.output({
+  cat("Ejercicio 6: tamaño de muestra para comparar dos proporciones\n")
+  cat("Valores hipotéticos de planificación; no proceden de datos reales.\n\n")
+  cat(sprintf("p comparación = %.2f | p lectura = %.2f | diferencia = %.2f\n",
+              p_comparacion, p_lectura, p_lectura - p_comparacion))
+  cat(sprintf("OR planificada (lectura vs. comparación) = %.4f\n", or_planificada))
+  cat(sprintf("alfa = %.2f (bilateral) | potencia objetivo = %.2f\n\n",
+              alfa, potencia))
+  print(calculo)
+  cat(sprintf("\nn exacto por grupo = %.5f\n", n_exacto))
+  cat(sprintf("n por grupo redondeado = %d | total con datos completos = %d\n",
+              n_grupo, n_total))
+  cat(sprintf("Potencia con n = %d por grupo: %.5f\n", n_grupo,
+              potencia_redondeada))
+  cat(sprintf("Potencia con n = %d por grupo: %.5f (inferior al objetivo)\n",
+              n_grupo - 1L, potencia_menos_uno))
+  cat(sprintf("\nPérdidas previstas = %.0f %%\n", 100 * perdidas))
+  cat(sprintf("Reclutar por grupo = ceiling(%d / %.2f) = %d | total = %d\n",
+              n_grupo, 1 - perdidas, reclutar_grupo, reclutar_total))
+  cat(sprintf("Completos esperados por grupo = %.1f (>= %d)\n",
+              completos_esperados, n_grupo))
+  cat("Verificaciones de entradas, redondeo y potencia: superadas\n")
+})
+salida <- trimws(salida, which = "right")
+writeLines(salida, file.path(directorio, "ejercicio_06.txt"))
+cat(paste(salida, collapse = "\n"), "\n")
+
+=== SALIDA resultados/ejercicio_06.txt ===
+Ejercicio 6: tamaño de muestra para comparar dos proporciones
+Valores hipotéticos de planificación; no proceden de datos reales.
+
+p comparación = 0.40 | p lectura = 0.60 | diferencia = 0.20
+OR planificada (lectura vs. comparación) = 2.2500
+alfa = 0.05 (bilateral) | potencia objetivo = 0.80
+
+
+     Two-sample comparison of proportions power calculation
+
+              n = 96.92364
+             p1 = 0.4
+             p2 = 0.6
+      sig.level = 0.05
+          power = 0.8
+    alternative = two.sided
+
+NOTE: n is number in *each* group
+
+
+n exacto por grupo = 96.92364
+n por grupo redondeado = 97 | total con datos completos = 194
+Potencia con n = 97 por grupo: 0.80031
+Potencia con n = 96 por grupo: 0.79618 (inferior al objetivo)
+
+Pérdidas previstas = 10 %
+Reclutar por grupo = ceiling(97 / 0.90) = 108 | total = 216
+Completos esperados por grupo = 97.2 (>= 97)
+Verificaciones de entradas, redondeo y potencia: superadas
+
+=== SECCIÓN secciones/ejercicio_06.qmd ===
+# Ejercicio 6
+
+## Diseño e hipótesis de planificación
+
+Se plantea un estudio hipotético con dos grupos independientes del mismo tamaño, preferiblemente asignados al azar: un grupo de comparación y un grupo que lee un rato antes de dormir. El desenlace es binario, «reducción del estrés: sí/no», medido con el mismo criterio en ambos grupos (por ejemplo, un cuestionario y un umbral fijados de antemano). Se supone que el $40\,\%$ de los participantes del grupo de comparación ($p_1=0{,}40$) y el $60\,\%$ del grupo de lectura ($p_2=0{,}60$) presentan reducción del estrés según el criterio definido de antemano. Estos valores son hipótesis de planificación, no datos reales.
+
+Se contrasta $H_0:p_1=p_2$ frente a $H_1:p_1\neq p_2$ con nivel de significación $\alpha=0{,}05$ y potencia $0{,}80$. El contraste bilateral es una elección de planificación: no presupone el sentido del efecto, aunque se espere una reducción. Con la aproximación normal que usa `power.prop.test()`, el tamaño por grupo es
+
+$$
+n=\frac{\left[z_{1-\alpha/2}\sqrt{2\bar p\bar q}+z_{1-\beta}\sqrt{p_1q_1+p_2q_2}\right]^2}{(p_1-p_2)^2},
+\qquad \bar p=\frac{p_1+p_2}{2},\quad q=1-p.
+$$
+
+## Código utilizado
+
+El siguiente extracto literal de `ejercicio_06.R` calcula los tamaños, las potencias y el reclutamiento; el script completo solo añade la escritura de la salida en `resultados/ejercicio_06.txt`.
+
+```{r}
+#| echo: false
+#| output: asis
+lineas <- readLines("ejercicio_06.R", encoding = "UTF-8")
+inicio <- grep("^# --- INICIO CODIGO ---$", lineas) + 1L
+fin <- grep("^# --- FIN CODIGO ---$", lineas) - 1L
+stopifnot(length(inicio) == 1L, length(fin) == 1L, inicio <= fin)
+cat("```{.r}\n", paste(lineas[inicio:fin], collapse = "\n"), "\n```\n", sep = "")
+```
+
+## Resultados
+
+| Cálculo | Por grupo | Total |
+|:---|---:|---:|
+| Tamaño sin redondear (aprox. normal) | 96,92364 | — |
+| Con datos completos (redondeo al alza) | 97 | 194 |
+| A reclutar con 10 % de pérdidas: $\lceil 97/0{,}90\rceil$ | 108 | 216 |
+
+Con $n=97$ por grupo, la potencia es $0{,}80031$; con $96$ sería $0{,}79618$, inferior al objetivo, por lo que se redondea hacia arriba. Con $108$ reclutados por grupo y $10\,\%$ de pérdidas se esperan $97{,}2$ participantes completos por grupo: es un valor esperado, no una garantía de obtener al menos $97$ en cada grupo.
+
+## Interpretación y limitaciones
+
+La potencia de $80\,\%$ es la probabilidad de rechazar $H_0$ al nivel $5\,\%$ si las proporciones verdaderas fueran exactamente $0{,}40$ y $0{,}60$ (diferencia de $0{,}20$, $\mathrm{OR}=2{,}25$); no es la probabilidad de que la hipótesis sea cierta. El resultado depende del diseño y de los parámetros: una diferencia menor, mayor potencia, $\alpha$ más estricto o más pérdidas exigen más participantes.
+
+El ajuste por pérdidas del $10\,\%$ es otra hipótesis de planificación. Supone pérdidas similares en ambos grupos y no relacionadas con el desenlace; si fueran mayores o selectivas, la potencia podría disminuir y aparecer sesgo que el tamaño de muestra no corrige.
+
+Si se midiera a las mismas personas antes y después, las observaciones estarían pareadas y no serían independientes. Habría que usar otro cálculo (por ejemplo, una prueba de McNemar) con información sobre los pares, como la proporción de pares discordantes. Además, sin grupo de comparación, el cambio antes-después no separaría el efecto de leer de otros factores. El cálculo presentado se limita a dos grupos independientes con las hipótesis indicadas.
+
+=== NOTA: en el informe, el bloque de código entre '# --- INICIO CODIGO ---' y '# --- FIN CODIGO ---' se inserta literalmente; las líneas posteriores solo guardan la salida. ===

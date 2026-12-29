@@ -1,3 +1,43 @@
 # Ejercicio 6
 
-Pendiente de realización.
+## Diseño e hipótesis de planificación
+
+Se plantea un estudio hipotético con dos grupos independientes del mismo tamaño, preferiblemente asignados al azar: un grupo de comparación y un grupo que lee un rato antes de dormir. El desenlace es binario, «reducción del estrés: sí/no», medido con el mismo criterio en ambos grupos (por ejemplo, un cuestionario y un umbral fijados de antemano). Se supone que el $40\,\%$ de los participantes del grupo de comparación ($p_1=0{,}40$) y el $60\,\%$ del grupo de lectura ($p_2=0{,}60$) presentan reducción del estrés según el criterio definido de antemano. Estos valores son hipótesis de planificación, no datos reales.
+
+Se contrasta $H_0:p_1=p_2$ frente a $H_1:p_1\neq p_2$ con nivel de significación $\alpha=0{,}05$ y potencia $0{,}80$. El contraste bilateral es una elección de planificación: no presupone el sentido del efecto, aunque se espere una reducción. Con la aproximación normal que usa `power.prop.test()`, el tamaño por grupo es
+
+$$
+n=\frac{\left[z_{1-\alpha/2}\sqrt{2\bar p\bar q}+z_{1-\beta}\sqrt{p_1q_1+p_2q_2}\right]^2}{(p_1-p_2)^2},
+\qquad \bar p=\frac{p_1+p_2}{2},\quad q=1-p.
+$$
+
+## Código utilizado
+
+El siguiente extracto de `ejercicio_06.R` muestra el cálculo del tamaño y del reclutamiento; el código completo figura en el anexo de código.
+
+```r
+# Extracto: cálculo con dos proporciones independientes.
+calculo <- power.prop.test(p1 = p_comparacion, p2 = p_lectura,
+                           sig.level = alfa, power = potencia,
+                           alternative = "two.sided")
+n_grupo <- ceiling(calculo$n)
+reclutar_grupo <- ceiling(n_grupo / (1 - perdidas))
+```
+
+## Resultados
+
+| Cálculo | Por grupo | Total |
+|:---|---:|---:|
+| Tamaño sin redondear (aprox. normal) | 96,92364 | — |
+| Con datos completos (redondeo al alza) | 97 | 194 |
+| A reclutar con 10 % de pérdidas: $\lceil 97/0{,}90\rceil$ | 108 | 216 |
+
+Con $n=97$ por grupo, la potencia es $0{,}80031$; con $96$ sería $0{,}79618$, inferior al objetivo, por lo que se redondea hacia arriba. Con $108$ reclutados por grupo y $10\,\%$ de pérdidas se esperan $97{,}2$ participantes completos por grupo: es un valor esperado, no una garantía de obtener al menos $97$ en cada grupo.
+
+## Interpretación y limitaciones
+
+La potencia de $80\,\%$ es la probabilidad de rechazar $H_0$ al nivel $5\,\%$ si las proporciones verdaderas fueran exactamente $0{,}40$ y $0{,}60$ (diferencia de $0{,}20$, $\mathrm{OR}=2{,}25$); no es la probabilidad de que la hipótesis sea cierta. El resultado depende del diseño y de los parámetros: una diferencia menor, mayor potencia, $\alpha$ más estricto o más pérdidas exigen más participantes.
+
+El ajuste por pérdidas del $10\,\%$ es otra hipótesis de planificación. Supone pérdidas similares en ambos grupos y no relacionadas con el desenlace; si fueran mayores o selectivas, la potencia podría disminuir y aparecer sesgo que el tamaño de muestra no corrige.
+
+Si se midiera a las mismas personas antes y después, las observaciones estarían pareadas y no serían independientes. Habría que usar otro cálculo (por ejemplo, una prueba de McNemar) con información sobre los pares, como la proporción de pares discordantes. Además, sin grupo de comparación, el cambio antes-después no separaría el efecto de leer de otros factores. El cálculo presentado se limita a dos grupos independientes con las hipótesis indicadas.

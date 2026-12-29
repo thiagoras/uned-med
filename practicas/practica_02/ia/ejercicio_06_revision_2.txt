@@ -1,0 +1,28 @@
+A versão corrigida resolve os dois problemas obrigatórios da revisão anterior. Não identifiquei novos erros que exijam correção. Esta avaliação usa exclusivamente o conteúdo fornecido; não houve execução independente.
+
+1. **Cálculos:** corretos e coerentes com a aproximação normal apresentada. O tamanho sem arredondamento é aproximadamente \(96{,}92364\) por grupo; arredondar para cima resulta em **97 por grupo e 194 participantes com dados completos**. As potências informadas, \(0{,}80031\) para 97 e \(0{,}79618\) para 96, são consistentes com esse cálculo. A OR planejada também está correta: \((0{,}60/0{,}40)/(0{,}40/0{,}60)=2{,}25\).
+
+2. **Desenho:** dois grupos independentes, com tamanhos iguais e desfecho binário, são compatíveis com `power.prop.test()`. As proporções e os tamanhos previstos permitem uma aproximação normal razoável. A aleatorização é adequada para sustentar uma interpretação causal, sujeita às demais condições do estudo. A ressalva sobre observações pareadas e a necessidade de informações sobre pares discordantes está correta.
+
+3. **Interpretação da potência:** correta. O texto a apresenta como probabilidade de rejeitar a hipótese nula sob as proporções verdadeiras especificadas, sem confundi-la com a probabilidade de uma hipótese ser verdadeira. A escolha bilateral está bem explicada. Os 40% e 60% agora representam claramente **proporções de participantes com redução do estresse**, não intensidades dessa redução.
+
+4. **Perdas:** o ajuste está correto:
+   \[
+   \left\lceil97/0{,}90\right\rceil=108
+   \]
+   por grupo, totalizando **216 recrutados**. A distinção entre os 97,2 casos completos esperados e uma garantia de atingir 97 está correta. A potência calculada corresponde a 97 observações completas por grupo; o recrutamento de 108 não garante essa potência diante de perdas aleatórias. O texto já fornece as ressalvas necessárias, inclusive sobre possível viés por perdas seletivas.
+
+5. **Código e reprodutibilidade:** o código fornecido é coerente com a saída apresentada, usa apenas R base e contém verificações úteis de arredondamento, potência e resultados. Como não há simulação, não é necessária uma semente. A OR e sua verificação agora estão dentro do trecho incluído no relatório. Os caminhos relativos dependem dos diretórios de execução: o script documenta a execução desde a raiz do repositório; a leitura feita pelo Quarto pressupõe acesso a `ejercicio_06.R` no diretório de trabalho correspondente. Não há evidência de erro nesses caminhos no material apresentado.
+
+6. **Rubrica e extensão:** os dois componentes estão contemplados: código utilizado e interpretação. Há conteúdo suficiente para justificar a resposta ao enunciado, sem prometer uma pontuação específica. A extensão aproximada de duas páginas depende da formatação; não é possível confirmar paginação ou compilação do PDF a partir destes trechos. O bloco de código é o principal elemento a conferir na revisão visual.
+
+7. **Precisão e apresentação:** restam apenas sugestões opcionais:
+   
+   - Substituir `n_exacto` e a mensagem “n exacto” por “sin redondear”, para manter a terminologia alinhada à natureza aproximada do método.
+   - Explicitar que o grupo de comparação não realiza a leitura proposta.
+   - Descrever a diferença de \(0{,}20\) também como **20 pontos percentuais**.
+   - Incorporar esta revisão ao registro de IA, distinguindo a avaliação documental da saída de execução fornecida e das verificações efetivamente realizadas pelo estudante.
+
+Não há correções obrigatórias pendentes no conteúdo apresentado.
+
+VEREDITO: APROVADO — sem correções obrigatórias pendentes

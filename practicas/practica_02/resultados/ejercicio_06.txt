@@ -1,0 +1,29 @@
+Ejercicio 6: tamaño de muestra para comparar dos proporciones
+Valores hipotéticos de planificación; no proceden de datos reales.
+
+p comparación = 0.40 | p lectura = 0.60 | diferencia = 0.20
+OR planificada (lectura vs. comparación) = 2.2500
+alfa = 0.05 (bilateral) | potencia objetivo = 0.80
+
+
+     Two-sample comparison of proportions power calculation
+
+              n = 96.92364
+             p1 = 0.4
+             p2 = 0.6
+      sig.level = 0.05
+          power = 0.8
+    alternative = two.sided
+
+NOTE: n is number in *each* group
+
+
+n exacto por grupo = 96.92364
+n por grupo redondeado = 97 | total con datos completos = 194
+Potencia con n = 97 por grupo: 0.80031
+Potencia con n = 96 por grupo: 0.79618 (inferior al objetivo)
+
+Pérdidas previstas = 10 %
+Reclutar por grupo = ceiling(97 / 0.90) = 108 | total = 216
+Completos esperados por grupo = 97.2 (>= 97)
+Verificaciones de entradas, redondeo y potencia: superadas
