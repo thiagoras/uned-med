@@ -1,0 +1,53 @@
+  metodo congestion recibidos perdidos proporcion
+1      0          0        72       18        0.8
+2      1          0         9        1        0.9
+3      0          1         1        9        0.1
+4      1          1        27       63        0.3
+  metodo recibidos perdidos proporcion
+1      0        73       27       0.73
+2      1        36       64       0.36
+
+Logística sin ajustar:
+              Estimate Std. Error   z value     Pr(>|z|)
+(Intercept)  0.9946226  0.2252456  4.415724 1.006723e-05
+metodo      -1.5699867  0.3068198 -5.116968 3.104870e-07
+
+Logística ajustada:
+             Estimate Std. Error   z value     Pr(>|z|)
+(Intercept)  1.370639  0.2585875  5.300485 1.154956e-07
+metodo       1.108264  0.7673107  1.444349 1.486408e-01
+congestion  -3.338214  0.7692679 -4.339469 1.428276e-05
+
+OR cruda y ajustada:
+   cruda.metodo ajustada.metodo
+      0.2080479       3.0290966
+
+OR por estrato:
+[1] 2.250000 3.857143
+
+IC 95% Wald OR ajustada:
+     2.5 %     97.5 %
+ 0.6732511 13.6285343
+
+LDA sin ajustar:
+            LD1
+metodo 2.143377
+          0         1
+1 0.2561462 0.7438538
+2 0.6564667 0.3435333
+
+LDA ajustada coeficientes:
+                  LD1
+metodo      0.6595946
+congestion -2.8582433
+
+LDA probabilidades a priori:
+    0     1
+0.455 0.545
+
+Probabilidades previstas:
+  metodo congestion logistica       lda
+1      0          0 0.7974834 0.8406142
+2      1          0 0.9226496 0.9246921
+3      0          1 0.1226496 0.1192904
+4      1          1 0.2974834 0.2397417

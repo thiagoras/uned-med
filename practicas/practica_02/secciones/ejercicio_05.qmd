@@ -1,3 +1,27 @@
 # Ejercicio 5
 
-Pendiente de realización.
+Se construyó un ejemplo hipotético de recepción Wi-Fi con dos métodos ($M=0,1$) y congestión baja ($C=0$) o alta ($C=1$). Las frecuencias son datos construidos, no mediciones reales. Las tasas de recepción son:
+
+| Congestión | Método 0 | Método 1 |
+|:---|---:|---:|
+| Baja | 72/90 = 80 % | 9/10 = 90 % |
+| Alta | 1/10 = 10 % | 27/90 = 30 % |
+| Total | 73/100 = 73 % | 36/100 = 36 % |
+
+Dentro de cada estrato el método 1 tiene mayor recepción, pero en el total presenta menor recepción. El método 1 concentra 90 de 100 paquetes en congestión alta, frente a 10 de 100 del método 0. La congestión está asociada con el método y con la recepción: la mezcla de estratos explica la inversión. El ejemplo describe asociaciones, sin establecer causalidad ni representar una red real.
+
+El siguiente extracto presenta los ajustes; el código completo figura en el anexo de código.
+
+```r
+# Extracto: comparación de modelos crudos y ajustados.
+crudo <- glm(Y ~ metodo, data = datos, family = binomial())
+ajustado <- glm(Y ~ metodo + congestion, data = datos, family = binomial())
+lda_cruda <- MASS::lda(Y ~ metodo, data = datos)
+lda <- MASS::lda(Y ~ metodo + congestion, data = datos)
+```
+
+La logística sin ajustar estima OR=0,208 para método 1 frente a 0. Al incluir congestión, la OR ajustada es 3,029. El modelo aditivo supone una OR común entre estratos en escala logit; los datos construidos no hacen idénticas sus OR (2,25 y 3,86), por lo que la estimación es una asociación común aproximada. La OR por estrato es 2,25 y 3,86. La OR ajustada tiene IC 95 % de Wald [0,67; 13,63] y p=0,149: la incertidumbre es amplia, con solo diez observaciones en dos celdas. La independencia entre paquetes es una hipótesis del ajuste, y en redes reales puede no cumplirse.
+
+La LDA sin congestión estima recepción de 0,7439 para método 0 y 0,3435 para método 1, mientras la ajustada invierte el sentido en ambos estratos. La LDA con $Y$ como grupo y método y congestión como predictores usa probabilidades a priori empíricas 0,455 para pérdida y 0,545 para recepción. Sus predictores binarios no cumplen la normalidad gaussiana intragrupo, aunque el ajuste es ejecutable. La LDA también supone matrices de covarianza comunes entre grupos e independencia. Para (método, congestión) = (0,0), (1,0), (0,1), (1,1), las probabilidades de recepción estimadas son 0,8406, 0,9247, 0,1193 y 0,2397; las de la logística ajustada son 0,7975, 0,9226, 0,1226 y 0,2975.
+
+Ambos métodos muestran asociaciones condicionadas y pueden ilustrar la inversión. Para interpretar la asociación ajustada de una respuesta binaria, la regresión logística resulta más adecuada aquí, pues modela directamente la probabilidad y expresa la asociación mediante OR sin exigir normalidad ni covarianzas comunes de los predictores. La LDA también permite ajustes con y sin congestión. No obstante, sus hipótesis y la posible interacción deben evaluarse. La explicación de la paradoja proviene de las frecuencias y la mezcla de estratos, no de un efecto causal demostrado por los modelos.
