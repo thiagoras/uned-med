@@ -7,7 +7,7 @@ Repositorio de trabajo de la asignatura Modelado Estadístico de Datos, curso 20
 - `practicas/practica_01/enunciado.pdf`: enunciado de la práctica.
 - `practicas/practica_01/practica_01.qmd`: documento principal; `secciones/` contiene una sección por ejercicio.
 - `practicas/practica_01/ejercicio_*.R`: scripts y pruebas; `resultados/`: salidas y figuras; `ia/`: documentación académica de IA.
-- `practicas/practica_02/`: enunciado, documento Quarto y secciones por ejercicio; los ejercicios 1 a 3 están desarrollados y los ejercicios 4 a 6 están pendientes.
+- `practicas/practica_02/`: enunciado, documento Quarto y secciones por ejercicio. Los ejercicios 1 a 4 están desarrollados y los ejercicios 5 y 6 están pendientes.
 - `materiales_originales/` dentro de cada práctica: copias de los enunciados con sus nombres originales. `enunciado.pdf` es la copia de referencia de trabajo.
 - `practicas/practica_01/entrega/resultado.pdf`: PDF conservado de la carpeta original del estudiante; su presencia no acredita que se haya enviado.
 - `apuntes/`, `ejemplos/`, `examenes/`: materiales complementarios.
@@ -60,14 +60,15 @@ Rscript practicas/practica_02/ejercicio_01_modelo_quadratico.R
 Rscript practicas/practica_02/ejercicio_01_diagnostico.R
 ```
 
-El segundo script necesita los datos del primero; el tercero utiliza además las salidas del segundo, y el cuarto comprueba los coeficientes de ambos ajustes. Los ejercicios 2 y 3 son independientes. Para reproducirlos desde la raíz:
+El segundo script necesita los datos del primero; el tercero utiliza además las salidas del segundo, y el cuarto comprueba los coeficientes de ambos ajustes. Los ejercicios 2, 3 y 4 son independientes. Para reproducirlos desde la raíz, se pueden ejecutar los siguientes comandos. El ejercicio 4 requiere el paquete R `MASS`.
 
 ```sh
 Rscript practicas/practica_02/ejercicio_02.R
 Rscript practicas/practica_02/ejercicio_03.R
+Rscript practicas/practica_02/ejercicio_04.R
 ```
 
-El anexo de IA de la práctica 2 se genera en HTML con los comandos siguientes. Incluye los registros de los tres ejercicios, la revisión de Antigravity y las transcripciones pendientes identificadas.
+El anexo de IA de la práctica 2 se genera en HTML con los comandos siguientes. Incluye los registros de los cuatro ejercicios, las revisiones y la identificación de las transcripciones pendientes.
 
 ```sh
 quarto render practicas/practica_02/anexo_ia.qmd --to html

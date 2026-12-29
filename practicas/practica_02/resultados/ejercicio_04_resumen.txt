@@ -1,0 +1,65 @@
+Ejercicio 4: paradoja de Monty Hall (logística vs. LDA)
+Semilla: 20261229
+Rondas simuladas: 30000
+Verificaciones de reglas y codificación: superadas
+
+Resumen descriptivo por estrategia:
+ estrategia X rondas victorias derrotas proporcion_victorias prob_teorica
+   Mantener 0  15193      5051    10142           0.33245574   0.33333333
+    Cambiar 1  14807      9750     5057           0.65847234   0.66666667
+
+Total: 14801 victorias (0.493367), 15199 derrotas (0.506633)
+Razón de probabilidades observada (cambiar/mantener): 1.980632
+Referencia teórica razón de probabilidades: 2.000000
+
+Regresión logística: Y ~ X (binomial, enlace logit)
+Convergencia: TRUE
+Avisos: ninguno
+
+               Estimate  Std. Error    z value Pr(>|z|)
+(Intercept) -0.69709897 0.017221509 -40.478391        0
+X            1.35359284 0.024431334  55.403967        0
+
+Intercepto teórico = -ln(2) = -0.69314718
+Coeficiente X teórico = ln(4) = 1.38629436
+OR estimada (cambiar vs. mantener) = 3.87130956
+IC 95% Wald para OR = [3.69030202, 4.06119543]
+OR teórica = 4.00000000
+Probabilidades estimadas logística: X=0 0.33245574 | X=1 0.65847234
+
+Análisis discriminante lineal (MASS::lda): Y ~ X
+Probabilidades a priori (empíricas):
+         0          1
+0.50663333 0.49336667
+
+Medias de X por grupo Y:
+           X
+0 0.33271926
+1 0.65873927
+
+Varianzas muestrales de X: Y=0 -> 0.22203176 | Y=1 -> 0.22481703
+Varianza teórica intragrupo (Bernoulli 1/3 o 2/3): 0.22222222
+Probabilidades posteriores estimadas LDA:
+           0          1
+1 0.67917019 0.32082981
+2 0.32974118 0.67025882
+Límite asintótico LDA (pendiente 1.5000): X=0 0.32082130 | X=1 0.67917870
+
+Tabla comparativa de probabilidades de victoria:
+ estrategia X prob_teorica prob_observada prob_logistica   prob_lda
+   Mantener 0   0.33333333     0.33245574     0.33245574 0.32082981
+    Cambiar 1   0.66666667     0.65847234     0.65847234 0.67025882
+
+Matriz de clasificación aparente (logística, umbral 0,5):
+         Predicho
+Observado     0     1
+        0 10142  5057
+        1  5051  9750
+Exactitud aparente logística: 0.66306667
+
+Matriz de clasificación aparente (LDA):
+         Predicho
+Observado     0     1
+        0 10142  5057
+        1  5051  9750
+Exactitud aparente LDA: 0.66306667

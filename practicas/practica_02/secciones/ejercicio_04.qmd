@@ -1,3 +1,64 @@
+```{=latex}
+\newpage
+```
+
 # Ejercicio 4
 
-Pendiente de realización.
+## Reglas del juego y probabilidades teóricas
+
+En el problema clásico de Monty Hall se oculta un premio uniformemente en una de tres puertas y el jugador elige una inicialmente. El presentador conoce la posición del premio, abre siempre una puerta vacía distinta de la elegida (al azar si quedan dos elegibles) y ofrece cambiar a la única otra puerta cerrada. Codificamos la estrategia como $X=0$ (*mantener*) y $X=1$ (*cambiar*), asignadas al azar con probabilidad $0{,}5$, y el resultado como $Y=0$ (*derrota*) y $Y=1$ (*victoria*).
+
+La elección inicial acierta con probabilidad $p_0=1/3$; las otras dos puertas concentran $2/3$. Al abrir una puerta vacía que nunca es la premiada, el presentador transfiere esa masa de $2/3$ a la única puerta cerrada restante, por lo que cambiar gana con $p_1=2/3$. En escala logit, $\beta_0=\ln[(1/3)/(2/3)]=-\ln 2\approx-0{,}6931$, $\beta_1=\ln[2/(1/2)]=\ln 4\approx1{,}3863$ y $\mathrm{OR}=4$, distinta de la razón de probabilidades $p_1/p_0=2$.
+
+## Código utilizado
+
+El siguiente extracto literal de `ejercicio_04.R` simula 30 000 rondas, verifica las reglas y ajusta ambos modelos usando solo `X` (el script completo además guarda salidas en `resultados/`).
+
+```{r}
+#| echo: false
+#| output: asis
+lineas <- readLines("ejercicio_04.R", encoding = "UTF-8")
+inicio <- grep("^# --- INICIO CODIGO ---$", lineas) + 1L
+fin <- grep("^# --- FIN CODIGO ---$", lineas) - 1L
+stopifnot(length(inicio) == 1L, length(fin) == 1L, inicio <= fin)
+cat("```{.r}\n", paste(lineas[inicio:fin], collapse = "\n"), "\n```\n", sep = "")
+```
+
+## Resultados de la simulación y de los modelos
+
+Con la semilla 20261229 se superaron todas las comprobaciones de reglas. En total hubo 14 801 victorias (49,34 %) y 15 199 derrotas (50,66 %). Al *mantener* ($X=0$): 15 193 rondas, 5051 victorias y 10 142 derrotas (0,3325 frente a $1/3$). Al *cambiar* ($X=1$): 14 807 rondas, 9750 victorias y 5057 derrotas (0,6585 frente a $2/3$). Solo `X` entra en los modelos; las demás columnas generan y verifican el juego.
+
+**Regresión logística.** `glm(Y ~ X, family = binomial(link = "logit"))` convergió sin avisos con $\operatorname{logit}(\widehat{p}) = -0{,}6971 + 1{,}3536\,X$. El intercepto y la pendiente estimados son próximos a sus respectivos valores teóricos, $-\ln 2\approx-0{,}6931$ y $\ln 4\approx1{,}3863$. Sus errores estándar son $0{,}0172$ y $0{,}0244$. La *odds ratio* estimada es $\exp(1{,}3536)=3{,}8713$ (IC 95 % de Wald: $[3{,}6903;\;4{,}0612]$; teórica $4$), que compara *odds* y no debe confundirse con la razón de probabilidades observada $(9750/14807)/(5051/15193)\approx1{,}9806$. Al estar saturado (dos parámetros, dos niveles de $X$), reproduce exactamente las proporciones muestrales ($0{,}3325$ y $0{,}6585$).
+
+**Análisis discriminante lineal (LDA).** `MASS::lda(Y ~ X)` adoptó las probabilidades *a priori* empíricas $\hat\pi_0=0{,}5066$ y $\hat\pi_1=0{,}4934$, con medias intragrupo $\hat\mu_0=0{,}3327$ y $\hat\mu_1=0{,}6587$ y varianzas $\hat s_0^2=0{,}2220$ y $\hat s_1^2=0{,}2248$ (teórica común $2/9\approx0{,}2222$). Aunque las varianzas casi coinciden, **`X` es binaria y viola la normalidad intragrupo** asumida por la LDA clásica. Al basarse en densidades gaussianas, su pendiente en el logit resulta $(\hat\mu_1-\hat\mu_0)/\hat s_p^2=1{,}4593$.
+
+Los valores posteriores de victoria al mantener y al cambiar son $0{,}3208$ y $0{,}6703$. Respecto a las proporciones observadas, las diferencias (LDA menos referencia) son $-1{,}16$ y $+1{,}18$ puntos porcentuales. Respecto a las probabilidades teóricas, son $-1{,}25$ y $+0{,}36$ puntos porcentuales, respectivamente.
+
+El sesgo sistemático se aprecia en el límite. Con probabilidades *a priori* iguales, la pendiente tiende a $(1/3)/(2/9)=1{,}5\neq\ln 4$. Las probabilidades de victoria de la LDA tienden a $0{,}3208$ y $0{,}6792$, por debajo de $1/3$ y por encima de $2/3$, respectivamente.
+
+**Desempeño aparente.** En los propios datos de ajuste (umbral $0{,}5$ en logística), ambos modelos comparten la misma matriz de clasificación (10 142 TN, 5057 FP, 5051 FN, 9750 TP) y una exactitud **aparente** de $0{,}6631$. Esta métrica no basta por sí sola porque oculta el sesgo de calibración de la LDA.
+
+## Comparación y conclusión
+
+La @tbl-ej04-comparacion resume las probabilidades de victoria teóricas, observadas y estimadas por ambos métodos.
+
+```{r}
+#| label: tbl-ej04-comparacion
+#| tbl-cap: "Probabilidades de victoria por estrategia: teóricas, observadas, logística y LDA."
+#| echo: false
+comp <- read.csv("resultados/ejercicio_04_comparacion.csv")
+tabla <- data.frame(
+  Estrategia = paste0(comp$estrategia, " (X = ", comp$X, ")"),
+  `Teórica` = comp$prob_teorica,
+  Observada = comp$prob_observada,
+  `Logística` = comp$prob_logistica,
+  LDA = comp$prob_lda,
+  check.names = FALSE
+)
+tabla[-1] <- lapply(tabla[-1], formatC, format = "f", digits = 4, decimal.mark = ",")
+knitr::kable(tabla, align = c("l", "r", "r", "r", "r"), row.names = FALSE)
+```
+
+Ambos modelos asignan mayor probabilidad de victoria a cambiar. Con el umbral de 0,5, clasifican como victoria el cambio y como derrota la permanencia. Sin embargo, para **estimar e interpretar la probabilidad de victoria según la estrategia**, la **regresión logística** es preferible a la LDA: no exige normalidad de la predictora binaria, reproduce las frecuencias observadas (modelo saturado) e interpreta el efecto mediante *odds ratios*, mientras que la LDA distorsiona las probabilidades posteriores.
+
+Finalmente, ni `glm` ni `lda` explican por sí solos la paradoja: ambos describen la asociación entre `X` e `Y` generada por la simulación; la explicación probabilística proviene de las reglas informativas del presentador. Esta conclusión se limita exclusivamente a las dos técnicas comparadas.
