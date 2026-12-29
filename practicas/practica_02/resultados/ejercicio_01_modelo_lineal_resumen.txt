@@ -23,10 +23,10 @@ AIC: 27230
 Number of Fisher Scoring iterations: 5
 
 
-Coeficientes y odds ratios:
-       termo  estimativa  odds_ratio
- (Intercept)  3.85870328 47.40384201
- distancia_m -0.20811087  0.81211699
+Coeficientes y exponenciales (intercepto: odds a 0 m; distancia: odds ratio):
+       termo  estimativa exp_estimativa
+ (Intercept)  3.85870328    47.40384201
+ distancia_m -0.20811087     0.81211699
 
 Comparación con probabilidades verdaderas de la simulación:
  distancia_m recebimento_estimado perda_estimada

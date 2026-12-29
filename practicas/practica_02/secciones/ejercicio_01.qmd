@@ -1,64 +1,60 @@
 # Ejercicio 1
 
-## Simulación inicial de paquetes Wi-Fi
+## Datos y estrategia
 
-Se generaron 30 000 paquetes hipotéticos. La distancia $d_i$ entre el cliente y el punto de acceso se simuló mediante una distribución uniforme entre 1 y 30 metros. Para cada paquete se definió una probabilidad de recepción $p_i$ mediante
+Se simularon 30 000 paquetes de una conexión Wi-Fi hipotética de 5 GHz en un interior, sin paredes entre el cliente y el punto de acceso ni interferencias de otras redes en la simulación. La distancia $d$ se generó uniformemente entre 1 y 30 metros y fue la única variable utilizada para generar la probabilidad. No se trata de una simulación física de propagación ni de coeficientes calibrados con mediciones reales.
 
-$$
-\operatorname{logit}(p_i) = \log\left(\frac{p_i}{1-p_i}\right)
-= 3 - 0{,}08d_i - 0{,}004d_i^2,
-\qquad
-p_i = \frac{1}{1+\exp[-(3-0{,}08d_i-0{,}004d_i^2)]}.
-$$
+Se definió $Y=1$ para recepción y $Y=0$ para pérdida. Condicionadamente a la distancia, los paquetes se generaron de forma independiente con $\operatorname{logit}(p)=3-0{,}08d-0{,}004d^2$. La independencia es una simplificación: en una red real puede haber dependencia entre paquetes y condiciones compartidas. Con la semilla 20261229 se recibió el 59,66 % de los paquetes. Las probabilidades de generación evaluadas en las distancias simuladas oscilaron entre 0,04743 y 0,94863.
 
-La presencia de $d_i^2$ introduce curvatura en el logit. Su derivada respecto a la distancia es $-0{,}08-0{,}008d_i$, negativa en todo el intervalo considerado; como la transformación logística es creciente, la probabilidad de recepción disminuye al aumentar la distancia. Los coeficientes son una elección para generar datos hipotéticos, no estimaciones de una red real.
+Se ajustaron dos regresiones logísticas binomiales: una con distancia lineal en el logit y otra con distancia y distancia al cuadrado. Los dos ajustes convergieron sin avisos. Se compararon por razón de verosimilitudes, diferencias en predicciones y diagnósticos de residuos e influencia. La curva generadora de @fig-ej01-comparacion se conoce solo porque los datos son simulados; no es un predictor ni una prueba independiente de validez.
 
-Después se generó $Y_i$ como una variable de Bernoulli de probabilidad $p_i$: 1 representa un paquete recibido y 0 uno perdido. Se supuso independencia entre paquetes condicionada a sus distancias. Esta es una simplificación: en una red real, interferencias, obstáculos y condiciones compartidas pueden producir dependencia y afectar a la recepción.
+![Probabilidad de recepción. Los signos + indican las estimaciones del modelo cuadrático a cada metro.](resultados/ejercicio_01_modelos_comparacion.png){#fig-ej01-comparacion width=72%}
 
-Con la semilla 20261229, la ejecución produjo una proporción de recepción de 0,596567 y de pérdida de 0,403433. Las probabilidades observadas oscilaron entre 0,047428 y 0,948628; se comprobó que todas pertenecían a $[0,1]$, que $Y$ solo tomaba los valores 0 y 1 y que las probabilidades eran decrecientes al ordenar las distancias. El resumen completo, las primeras filas y los datos están en `resultados/`. Estas son comprobaciones de la simulación realizada con Codex, pendientes de revisión por el estudiante.
+## Comparación y modelo propuesto
 
-## Primer modelo logístico lineal preliminar
+El logit estimado del modelo lineal fue $3{,}85870-0{,}20811d$. La exponencial del intercepto, 47,40, es la *odds* estimada a distancia cero, fuera del intervalo simulado; no es una *odds ratio*. Por cada metro, las odds se multiplican por $\exp(-0{,}20811)=0{,}81212$. Un cambio porcentual en odds no equivale a un cambio porcentual fijo en probabilidad.
 
-Se ajustó, mediante `glm` con familia binomial y enlace logit, un primer modelo con la distancia como única variable explicativa y $Y$ como respuesta:
+Para el modelo cuadrático propuesto como final se obtuvo
 
 $$
-\operatorname{logit}(\widehat{p}) = 3{,}85870 - 0{,}20811d.
+\operatorname{logit}(\widehat p)=3{,}00426-0{,}08228d-0{,}003861d^2.
 $$
 
-El ajuste convergió. El intercepto es el logaritmo de las *odds* estimadas de recepción a distancia cero, fuera del intervalo simulado, por lo que no debe interpretarse como una observación. Por cada metro adicional, las *odds* estimadas se multiplican por $\exp(-0{,}20811) = 0{,}81212$, una disminución relativa aproximada del 18,79 %. Esta variación se refiere a las *odds* y no a una reducción constante de la probabilidad.
+Los errores estándar de intercepto, coeficiente lineal y cuadrático fueron respectivamente 0,07366, 0,00968 y 0,000297. El intercepto representa el logit estimado a cero metros, fuera del intervalo simulado; los coeficientes lineal y cuadrático actúan conjuntamente. Para pasar de $d$ a $d+1$ metros, la odds ratio es $\exp[\widehat\beta_1+\widehat\beta_2(2d+1)]$: vale 0,9034 de 2 a 3 m y 0,7862 de 20 a 21 m. No es constante, y su interpretación corresponde a odds, no a puntos porcentuales de probabilidad. La derivada estimada del logit, $\widehat\beta_1+2\widehat\beta_2d$, es negativa entre 1 y 30 m.
 
-| Distancia (m) | Recepción estimada | Pérdida estimada | Recepción verdadera de la simulación | Pérdida verdadera de la simulación |
-|---:|---:|---:|---:|---:|
-| 2 | 0,9690 | 0,0310 | 0,9440 | 0,0560 |
-| 5 | 0,9436 | 0,0564 | 0,9241 | 0,0759 |
-| 10 | 0,8554 | 0,1446 | 0,8581 | 0,1419 |
-| 15 | 0,6763 | 0,3237 | 0,7109 | 0,2891 |
-| 20 | 0,4247 | 0,5753 | 0,4502 | 0,5498 |
-| 25 | 0,2068 | 0,7932 | 0,1824 | 0,8176 |
-| 29 | 0,1019 | 0,8981 | 0,0639 | 0,9361 |
+La deviance residual disminuyó de 27 226,124 a 27 059,249; la diferencia es 166,876 con 1 grado de libertad y $p\approx3{,}56\times10^{-38}$ bajo la aproximación $\chi^2_1$. Con 30 000 observaciones no se usa solo el valor p: la diferencia absoluta entre predicciones individuales fue de 2,22 puntos porcentuales en promedio y 4,05 como máximo. En las franjas de @tbl-ej01-residuos, la mayor diferencia absoluta entre proporción observada y media ajustada fue 0,0401 para el lineal y 0,0029 para el cuadrático. Las tablas completas de predicciones y el gráfico de comparación se conservan en `resultados/`.
 
-Las probabilidades verdaderas se calcularon con la ecuación conocida de generación y no se utilizaron como variables explicativas. En los 30 000 paquetes, las probabilidades ajustadas estuvieron entre 0,08436 y 0,97468. El logit generador es cuadrático, mientras que este primer ajuste es lineal: la comparación anterior ilustra discrepancias, pero no constituye por sí sola una evaluación completa del ajuste. Quedan pendientes la selección de un modelo final y el análisis de residuos. Las comprobaciones fueron realizadas con Codex y están pendientes de revisión por el estudiante.
+## Diagnóstico de residuos e influencia
 
-## Segundo modelo logístico cuadrático preliminar
+Se calcularon residuos individuales de respuesta, Pearson y deviance para ambos modelos frente a distancia y probabilidad ajustada; los resúmenes y gráficos completos se guardan en `resultados/`. Como $Y$ solo vale 0 o 1, se esperan dos bandas individuales, por sí solas no indicativas de mal ajuste. Los extremos de Pearson del modelo cuadrático fueron −4,301 y 4,346; corresponden a resultados poco probables según el modelo, no necesariamente a errores. La media casi nula de los residuos de respuesta resulta de la ecuación de ajuste con intercepto y no demuestra buen ajuste. La suma de residuos de Pearson al cuadrado dividida entre grados de libertad fue 1,0574 en el lineal y 0,9992 en el cuadrático: valores descriptivos, no una prueba de validez.
 
-Se ajustó un segundo modelo binomial con enlace logit, empleando $Y$ como respuesta y la distancia y su cuadrado como variables explicativas. El ajuste dio
+Para la @tbl-ej01-residuos se usaron las seis franjas de la simulación, con límites derechos incluidos. Para cada franja se calculó el residuo medio $r_g=\sum_i(Y_i-\widehat p_i)/n_g$ y
 
 $$
-\operatorname{logit}(\widehat{p})=3{,}00426-0{,}08228d-0{,}003861d^2.
+z_g=\frac{\sum_i(Y_i-\widehat p_i)}{\sqrt{\sum_i\widehat p_i(1-\widehat p_i)}}.
 $$
 
-El algoritmo convergió sin avisos. Las probabilidades ajustadas de los 30 000 paquetes se encontraron entre 0,05027 y 0,94873; se comprobó que todas eran finitas y pertenecían a $[0,1]$. Los siguientes valores se refieren a la probabilidad de recepción; las probabilidades de pérdida, iguales a su complemento, se conservan en el archivo de comparación.
+```{=latex}
+\newpage
+```
 
-| Distancia (m) | Modelo lineal | Modelo cuadrático | Verdadera en la simulación |
-|---:|---:|---:|---:|
-| 2 | 0,9690 | 0,9440 | 0,9440 |
-| 5 | 0,9436 | 0,9239 | 0,9241 |
-| 10 | 0,8554 | 0,8576 | 0,8581 |
-| 15 | 0,6763 | 0,7112 | 0,7109 |
-| 20 | 0,4247 | 0,4537 | 0,4502 |
-| 25 | 0,2068 | 0,1876 | 0,1824 |
-| 29 | 0,1019 | 0,0673 | 0,0639 |
+| Franja (m) | $n_g$ | $r_g$ lineal | $z_g$ lineal | $r_g$ cuadrático | $z_g$ cuadrático |
+|:---|---:|---:|---:|---:|---:|
+| [1, 5] | 4266 | −0,02156 | −7,31 | 0,00194 | 0,52 |
+| (5, 10] | 5239 | −0,01206 | −2,98 | −0,00195 | −0,46 |
+| (10, 15] | 5148 | 0,01630 | 2,82 | −0,00288 | −0,51 |
+| (15, 20] | 5076 | 0,04006 | 5,80 | 0,00258 | 0,38 |
+| (20, 25] | 5063 | 0,00512 | 0,80 | 0,00052 | 0,08 |
+| (25, 30] | 5208 | −0,03035 | −6,39 | 0,00020 | 0,05 |
 
-![Probabilidades de recepción estimadas y curva verdadera de la simulación.](resultados/ejercicio_01_modelos_comparacion.png){#fig-ej01-comparacion width=80%}
+: Residuos agrupados por distancia para los dos modelos. {#tbl-ej01-residuos}
 
-La curva verdadera se conoce únicamente porque se han simulado los datos; no se empleó como variable explicativa. En esta simulación, la curva cuadrática estimada aparece cercana a la verdadera, lo que es coherente con la forma cuadrática empleada para generar los datos. Esta proximidad no valida por sí sola el modelo ni sustituye el análisis gráfico y numérico de residuos. Ambos ajustes son preliminares y sigue pendiente la selección de un modelo final. Las comprobaciones fueron realizadas con Codex y están pendientes de revisión por el estudiante.
+![Residuos agrupados estandarizados y referencias exploratorias.](resultados/ejercicio_01_residuos_agrupados.png){#fig-ej01-residuos-agrupados width=70%}
+
+En @fig-ej01-residuos-agrupados, un punto por encima de cero indica que se recibieron más paquetes de los previstos. Por debajo de cero, el modelo sobreestimó la recepción. Por ejemplo, entre 15 y 20 m se recibió el 59,16 % de los paquetes. El modelo lineal estimó un 55,15 % y el cuadrático un 58,90 %. Al expresar esas diferencias en unidades de desviación estándar, se obtiene 5,80 para el lineal y 0,38 para el cuadrático.
+
+El modelo lineal sobreestima la recepción en las distancias cortas y largas y la subestima en las intermedias. Cinco de sus seis residuos quedan fuera de las líneas de referencia (±2). Los seis del modelo cuadrático se mantienen cerca de cero, entre −0,51 y 0,52. Las referencias son orientativas porque los modelos se ajustaron con estos mismos datos y la agrupación puede ocultar diferencias dentro de cada franja.
+
+Con umbrales exploratorios $4/n$ para Cook y $2k/n$ para *leverage*, en el cuadrático 1350 y 162 paquetes, respectivamente, superaron los umbrales; el máximo Cook fue 0,001268. El umbral $4/n$ es pequeño para $n=30\,000$ y puede señalar resultados poco probables pero válidos; no implica que deban descartarse. En ajustes auxiliares, excluir el mayor Cook o los diez mayores cambió las predicciones en las 30 000 distancias originales como máximo 0,0195 y 0,1918 puntos porcentuales, respectivamente. El modelo final conserva todos los paquetes.
+
+La reducción de deviance, la magnitud de las diferencias y los residuos agrupados apoyan el cuadrático dentro de esta simulación. La elección no constituye validación independiente, ni garantiza desempeño en una red real o fuera del rango simulado. Las comprobaciones fueron realizadas por herramientas de IA y quedan pendientes de revisión por el estudiante. El diálogo disponible y las transcripciones pendientes se documentan en el anexo independiente de IA.

@@ -6,7 +6,7 @@
 - Modelo: GPT-6.1 Terra.
 - Esfuerzo de razonamiento: Medium.
 - Fuente de identificación del modelo y esfuerzo: configuración comunicada por el estudiante.
-- Alcance inicial: únicamente simulación de datos; la segunda etapa, documentada más abajo, añade un ajuste lineal preliminar.
+- Alcance: simulación, ajustes lineal y cuadrático, diagnóstico y revisión independiente.
 
 ## Prompt del estudiante
 
@@ -163,3 +163,163 @@ Herramienta: OpenAI Codex. El estudiante informó previamente de GPT-6.1 Terra y
 Se ejecutó `Rscript practicas/practica_02/ejercicio_01_modelo_quadratico.R` desde la raíz con R 4.3.3. El ajuste convergió en cinco iteraciones y no emitió avisos. Los coeficientes estimados fueron 3,0042583166, −0,0822847893 y −0,0038605308; las probabilidades ajustadas variaron entre 0,05027246 y 0,9487304, con comprobaciones de finitud y pertenencia a [0,1]. Se guardaron el resumen, los coeficientes, la tabla comparativa de recepción y pérdida y la figura en `resultados/`. Las sumas SHA-256 de los datos y de los tres archivos de resultados del modelo lineal coincidieron antes y después del ajuste. Estas comprobaciones las realizó Codex; no consta todavía una revisión independiente por el estudiante.
 
 El PDF de la práctica 2 se compiló correctamente mediante `quarto render practicas/practica_02/practica_02.qmd --to pdf`.
+
+## Cuarta etapa: prompt del estudiante
+
+```text
+Trabalhe somente na análise dos dois modelos já ajustados e na
+justificativa de um modelo final.
+
+Contextualize o exemplo como uma conexão Wi-Fi hipotética na faixa de 5 GHz,
+em ambiente interno, sem paredes entre cliente e ponto de acesso e sem
+interferência de outras redes na simulação. Os dados foram gerados apenas
+em função da distância. Não apresente essa hipótese como uma simulação
+física de propagação nem afirme que os coeficientes foram calibrados com
+medições reais. Preserve a ressalva de independência entre pacotes
+condicionada à distância e suas limitações em redes reais.
+
+Preserve os dados e resultados existentes. Use R base e crie um script
+para comparar e diagnosticar o modelo linear e o quadrático. Se necessário,
+reajuste os modelos com os mesmos dados e fórmulas já utilizados.
+
+1. Confirme a convergência dos dois ajustes e registre quaisquer avisos.
+
+2. Compare os modelos, que são aninhados, usando uma comparação de
+   deviances apropriada para modelos binomiais. Informe a diferença de
+   deviance, os graus de liberdade e o valor de p. Discuta também a
+   magnitude das diferenças nas previsões, pois a amostra tem 30.000
+   observações. Não baseie a escolha somente no valor de p.
+
+3. Para cada modelo, calcule resíduos de resposta, de Pearson e de
+   deviance. Apresente resumos numéricos e gráficos apropriados em função
+   da distância e das probabilidades ajustadas. Explique que, em dados
+   binários, duas faixas nos resíduos individuais são esperadas.
+
+4. Para facilitar a identificação de padrões, agrupe as observações em
+   faixas de distância e compare a proporção observada de recebimento com
+   a média das probabilidades ajustadas em cada faixa. Salve os números e
+   gráficos, informando como as faixas foram definidas e quantos pacotes
+   há em cada uma.
+
+5. Examine medidas de influência adequadas, como distância de Cook e
+   leverage. Informe os critérios utilizados e descreva os achados sem
+   classificar automaticamente uma observação como erro ou removê-la.
+
+6. Use a curva verdadeira da simulação apenas como referência adicional,
+   identificando que ela é conhecida porque os dados foram simulados.
+   Não a utilize como preditora e não trate a proximidade com ela como
+   prova isolada de validade.
+
+7. Com base nas evidências efetivamente obtidas, proponha e justifique
+   um modelo final. Se os diagnósticos revelarem problemas não resolvidos,
+   registre-os e apresente a escolha com as respectivas limitações, sem
+   forçar uma conclusão.
+
+Salve os resultados numéricos e gráficos em resultados/. Atualize a seção
+do exercício em espanhol, incluindo uma descrição concisa da estratégia,
+o modelo proposto e a análise gráfica e numérica dos resíduos.
+
+Registre no arquivo de IA o prompt, a ferramenta, o modelo e esforço
+efetivamente conhecidos, as decisões, os comandos executados e os
+resultados relevantes. Não atribua ao estudante revisões que ele ainda não
+realizou. Compile o PDF e informe os arquivos criados ou alterados.
+```
+
+## Cuarta etapa: decisiones y respuesta relevante
+
+Herramienta: OpenAI Codex. El estudiante comunicó previamente GPT-6.1 Terra y esfuerzo Medium; no se dispone de confirmación independiente de la configuración efectiva en esta etapa. Se contextualizó la simulación como Wi-Fi hipotético de 5 GHz en interior, sin paredes entre cliente y punto de acceso ni interferencia de otras redes simuladas. La distancia es la única variable generadora; el contexto no implica un modelo de propagación física ni coeficientes calibrados con datos reales. La independencia condicionada se mantuvo como simplificación.
+
+Se creó `ejercicio_01_diagnostico.R` con R base. Reajusta ambos modelos con los datos y fórmulas existentes, recoge avisos y contrasta los coeficientes con los guardados. Compara modelos anidados por razón de verosimilitudes con referencia asintótica chi-cuadrado, describe las diferencias absolutas de predicción en los paquetes, resume residuos de respuesta, Pearson y deviance y los representa frente a distancia y probabilidad ajustada. Las dos bandas individuales se esperan en datos binarios; se complementan con seis franjas [1,5], (5,10], (10,15], (15,20], (20,25], (25,30]. En cada franja se compara la proporción observada con la media de las probabilidades individuales ajustadas. Se emplean Cook > 4/n y leverage > 2k/n únicamente como umbrales orientativos, sin eliminar ni declarar erróneo ningún paquete. La curva verdadera ya existente es información específica de la simulación, no un predictor ni una validación independiente.
+
+Se propone el modelo cuadrático dentro de este escenario: además de la diferencia de deviance, las discrepancias por franja y las magnitudes de predicción aportan evidencia descriptiva. La agrupación puede ocultar patrones locales; no se hizo análisis de sensibilidad por exclusión de observaciones, no hay validación independiente y no debe extrapolarse la conclusión a una red real ni fuera del rango simulado.
+
+## Cuarta etapa: ejecución real y verificaciones
+
+Se ejecutó desde la raíz `Rscript practicas/practica_02/ejercicio_01_diagnostico.R` con R 4.3.3. Ambos modelos convergieron sin avisos. La diferencia de deviance fue 166,8757864 con 1 grado de libertad y p aproximado 3,56 × 10⁻³⁸. La diferencia absoluta de predicciones promedió 0,0222484 y alcanzó 0,0405473. Las máximas discrepancias absolutas entre observada y ajustada por franja fueron 0,0400621 para el lineal y 0,00288088 para el cuadrático. El resumen, las tablas de residuos, franjas e influencia y los tres gráficos se guardaron en `resultados/`. Los conteos de Cook por encima de 4/n fueron 1836 y 1350; los de leverage por encima de 2k/n, 0 y 162, respectivamente. Las sumas SHA-256 de todos los archivos de resultados preexistentes coincidieron antes y después. Codex hizo la ejecución y las comprobaciones; no consta revisión independiente por el estudiante.
+
+Se compiló correctamente el PDF con `quarto render practicas/practica_02/practica_02.qmd --to pdf`, utilizando cachés temporales.
+
+## Quinta etapa: revisión independiente y aplicación
+
+El estudiante proporcionó el informe completo de la revisión en `ia/revision_antigravity.txt`. Según la información comunicada, la revisión fue realizada con **Antigravity CLI 1.6.5, Gemini Neon, esfuerzo High**. El revisor informó de una reproducción aislada de 17 archivos; esta afirmación se conserva como resultado comunicado por el revisor, no como una comprobación personal del estudiante. La solicitud de revisión pedía comprobar sin modificar archivos la simulación, reproducibilidad, modelos, residuos, influencia, presentación y registro. El texto íntegro del informe del revisor se incorpora al anexo; La solicitud literal facilitada por el estudiante se conserva en `ia/prompt_revision_antigravity.md`.
+
+El estudiante comunicó que la siguiente orientación fue elaborada en ChatGPT Desktop con **GPT-6.2 Sol, esfuerzo medium**. Esta identificación procede de la información del estudiante, no de una comprobación independiente:
+
+```text
+Revise o exercício 1 da prática 2 em ~/edu/uned/med. Leia AGENTS.md,
+o enunciado, os scripts, a seção Quarto e o registro de IA. Consulte
+a revisão do Agy em:
+
+/home/thiago/.codex/attachments/ae01b127-3dd0-4bb8-8552-1256420be7aa/Pasted text.txt
+
+1. Mantenha o modelo quadrático como final e use os 30.000 pacotes.
+   Nas seis faixas existentes, calcule para ambos os modelos o resíduo
+   médio e o resíduo padronizado por faixa:
+
+   r_g = média(Y_i - p_i ajustada)
+   z_g = soma(Y_i - p_i ajustada) / sqrt(soma(p_i ajustada * (1 - p_i ajustada)))
+
+   Salve a tabela com os tamanhos das faixas e os dois resíduos.
+   Gere um gráfico comparativo de z_g por faixa, com linha em zero
+   e referências exploratórias em ±2. Explique a aproximação e a
+   dependência do agrupamento e do ajuste na mesma amostra.
+
+2. Interprete o padrão de sinais e a magnitude dos resíduos. Inclua
+   a razão entre a soma dos quadrados dos resíduos de Pearson e os
+   graus de liberdade residuais, como medida descritiva. Explique as
+   duas bandas esperadas nos resíduos individuais binários.
+
+3. Corrija o rótulo odds_ratio do intercepto no script e CSV linear.
+   Identifique exp(intercepto) como odds a zero metro e a OR por metro
+   como exp(beta_1). No modelo quadrático, inclua erros-padrão e
+   interprete OR(d → d+1) = exp(beta_1 + beta_2 * (2d+1)) com exemplos
+   de 2 para 3 e de 20 para 21 metros. Substitua “probabilidades
+   observadas” por “probabilidades de generación” onde cabível.
+
+4. Confira a sensibilidade do modelo quadrático ao excluir, apenas
+   em ajustes auxiliares, o maior valor de Cook e os dez maiores.
+   Compare as previsões com o ajuste completo nas 30.000 distâncias
+   originais. Informe a maior variação absoluta em pontos percentuais
+   e contextualize os casos sinalizados pelos limiares exploratórios.
+
+5. Consolide as tabelas repetidas e destaque o gráfico de resíduos
+   agrupados. Mantenha os diagnósticos individuais em resultados/.
+   Revise títulos, legendas, referências cruzadas e a visibilidade
+   das curvas. Atualize o README com a ordem de execução dos quatro
+   scripts a partir da raiz e siga AGENTS.md nos comentários do código.
+
+6. Atualize o registro de IA com o alcance das etapas, os arquivos,
+   os diálogos disponíveis e a integração das sugestões do Agy.
+   Registre Antigravity CLI, Gemini Neon, High conforme a revisão.
+   Registre esta orientação do Desktop como GPT-6.2 Sol, medium. Incorpore o diálogo ao anexo do relatório e indique
+   quais trechos precisam ser recuperados caso faltem transcrições.
+
+Execute os scripts, confira os valores com a revisão, compile PDF e
+HTML e inspecione a apresentação. Informe os arquivos alterados e
+os pontos pendentes. Mantenha o escopo nos dois modelos já ajustados.
+```
+
+### Integración y resultados efectivamente ejecutados por Codex
+
+Se aplicaron las sugerencias pertinentes dentro del alcance indicado: residuos medios y estandarizados en las seis franjas originales, gráfico con referencias ±2, razón de Pearson, corrección de la etiqueta del intercepto, interpretación de odds ratios del cuadrático, sensibilidad a los casos de mayor Cook, consolidación del texto y orden de ejecución documentado. No se ajustó un modelo cúbico. La frase anterior «probabilidades observadas» se corrige en el informe: eran probabilidades de generación en las distancias simuladas. Se cambiaron comentarios de los scripts a español a petición de esta etapa. Las sugerencias no implican que el estudiante las haya validado personalmente.
+
+Se ejecutaron, desde la raíz y en este orden, `Rscript practicas/practica_02/ejercicio_01_simulacion.R`, `Rscript practicas/practica_02/ejercicio_01_modelo_linear.R`, `Rscript practicas/practica_02/ejercicio_01_modelo_quadratico.R` y `Rscript practicas/practica_02/ejercicio_01_diagnostico.R`. Los 30 000 datos originales permanecieron idénticos al compararlos byte a byte. Se obtuvieron cinco de seis franjas con |z| > 2 para el lineal y ninguna para el cuadrático; Pearson/gl fue 1,057407 y 0,999196. La exclusión auxiliar del mayor Cook y de los diez mayores alteró como máximo las predicciones originales en 0,019487 y 0,191779 puntos porcentuales. Los valores concuerdan, con el redondeo mostrado, con la revisión comunicada. Los ajustes auxiliares no modifican el modelo final con las 30 000 filas.
+
+La cuarta etapa generó `ejercicio_01_diagnostico_resumen.txt`, `ejercicio_01_diagnostico_residuos.csv`, `ejercicio_01_diagnostico_franjas.csv`, `ejercicio_01_diagnostico_influencia.csv`, `ejercicio_01_diagnostico_residuos_lineal.png`, `ejercicio_01_diagnostico_residuos_cuadratico.png` y `ejercicio_01_diagnostico_franjas.png`. La quinta añade `ejercicio_01_residuos_agrupados.csv`, `ejercicio_01_residuos_agrupados.png`, `ejercicio_01_sensibilidad.csv` y `ejercicio_01_pearson_gl.csv` en `resultados/`; también regenera las salidas anteriores, corrigiendo etiquetas y presentación. El alcance general de este registro abarca simulación, ajustes lineal y cuadrático, diagnóstico y revisión. Las respuestas anteriores de Codex se conservan aquí como síntesis relevantes, no como transcripciones literales completas; faltan recuperar los diálogos íntegros de Codex y Desktop anteriores a este registro. No se han inventado revisiones o validaciones del estudiante.
+
+Se compilaron correctamente el PDF y el HTML del informe y el anexo independiente en HTML. Se inspeccionó el PDF y se corrigió la división de la tabla entre páginas. La compilación directa del anexo en PDF falló con pdfLaTeX por caracteres Unicode de los diálogos; el anexo disponible es HTML.
+
+## Revisión de las figuras y de la interpretación de los residuos
+
+Herramienta de esta intervención — OpenAI Codex en Desktop, GPT-6.2 Sol. Esfuerzo de razonamiento sin confirmar para esta intervención.
+
+### Solicitud literal
+
+> na legenda da figura 1 nova, tem apenas um+ azul, seria bom colocar ++ para ficar iguala  legenda do modelo linear.  tbm achei ruim o triangulo vermelho perto da legenda, eu de inicio achei que era um erro, mas não esta errado, só dificulta a leitura, seria bom ajustar.
+>
+> esse trecho: l lineal presenta signos −, −, +, +, +, − y cinco valores fuera de ±2; en el
+> cuadrático los seis permanecen dentro de esas referencia, eu  até entendi ou entendi errado, mas tive que me esforçar lendo e  interpretando o grafico, achio que vale a pena remover ou melhorar a didatica desse trecho
+
+### Integración y comprobación
+
+Se representaron las predicciones del modelo cuadrático a cada metro mediante cruces azules y se usaron dos cruces en la leyenda. Se trasladó la leyenda de los residuos a la esquina superior derecha. Para interpretar los signos se compararon los porcentajes observados y estimados en la franja (15, 20] y se explicó su relación con los residuos estandarizados. Se ejecutaron los scripts del modelo cuadrático y del diagnóstico en una copia del proyecto y se revisaron las páginas 2 y 3 del PDF. La semilla sigue siendo 20261229.

@@ -1,0 +1,299 @@
+80.4k in | 9.5k out | 4.6k thinking
+● Bash(ls -la /home/thiago/edu/uned/med/_output/practicas/practica_02/ /home/thiago/edu/uned/m...) (ctrl+o to expand)
+
+  Confirmação da estrutura e escopo
+  Todos os arquivos indicados no enunciado da revisão foram confirmados na raiz /home/thiago/edu/uned/med, além do
+  enunciado oficial em practicas/practica_02/enunciado.pdf, do documento principal
+  practicas/practica_02/practica_02.qmd, de 17 arquivos com prefixo ejercicio_01_ em
+  practicas/practica_02/resultados/ e dos documentos compilados em _output/practicas/practica_02/ (practica_02.pdf
+  e practica_02.html). Nenhum arquivo do projeto foi modificado durante a revisão.
+  ──────
+  Síntese executiva
+
+  O exercício tem uma base estatística correta na simulação, na especificação dos ajustes, no teste de razão de
+  verosimilhanças e na honestidade das ressalvas (sem atribuir propriedades físicas não implementadas nem
+  validações não feitas pelo estudante). Os 17 arquivos de saída são reprodutíveis byte a byte a partir dos scripts
+  existentes em R 4.3.3.
+  Os pontos mais críticos que merecem correção antes da entrega concentram-se em três frentes:
+  1. Análise de resíduos do modelo final (vale 1 dos 2 pontos da rubrica): os gráficos individuais não permitem
+  visualizar adequadamente a falta de ajuste do linear nem a adequação do quadrático, e a análise por faixas não
+  exibe nem padroniza resíduos agrupados (com bandas ±2 EE).
+  2. Interpretação incompleta do modelo final e dos diagnósticos de influência: faltam erros-padrão/ICs e a
+  interpretação da odds ratio variável com a distância no modelo quadrático; na análise de influência, falta
+  explicar por que 4/n sinaliza 1.350 pacotes válidos em n = 30.000 e realizar uma breve análise de sensibilidade.
+  3. Conformidade com AGENTS.md e coerência de projeto: três dos quatro scripts R estão comentados e nomeados em
+  português (violando o idioma exigido), há um erro de rotulagem (odds_ratio aplicada ao intercepto no CSV/script
+  linear) e o exercício ocupa 6 páginas no PDF (o enunciado sugere ~2 páginas para o texto técnico sem o diálogo de
+  IA).
+  ──────
+  Achados priorizados
+  Prioridade Alta
+  1. Análise gráfica e numérica dos resíduos do modelo final insuficiente frente à rubrica
+  • Categoria: Erro/lacuna estatística e metodológica.
+  • Arquivos e trechos: practicas/practica_02/secciones/ejercicio_01.qmd:71-90,
+  practicas/practica_02/ejercicio_01_diagnostico.R:60-112,
+  practicas/practica_02/resultados/ejercicio_01_diagnostico_residuos_cuadratico.png,
+  practicas/practica_02/resultados/ejercicio_01_diagnostico_franjas.png.
+  • Por que importa: Metade da nota do exercício (1 de 2 pontos em practicas/practica_02/enunciado.pdf) avalia a
+  análise gráfica e numérica dos resíduos do modelo final. Atualmente:
+      • As Figuras 2 e 3 plotam 30.000 resíduos binários brutos sem suavizador (lowess/loess), resultando em duas
+      curvas determinísticas (1 - p̂ e -p̂) praticamente indistinguíveis a olho nu entre os dois modelos.
+      • A Figura 4 plota proporções na escala [0, 1], e não resíduos agrupados (
+          ‾
+    Ȳ_g - p̂g
+  ou z_g), escondendo a magnitude relativa das discrepâncias frente ao erro amostral binomial.
+
+  • Os resumos numéricos no texto limitam-se a mínimo e máximo, sem explicar propriedades fundamentais: média zero
+  dos resíduos de resposta decorre da equação de escore com intercepto (não mede ajuste), a razão ∑ r_{P,i}²/(n -
+  p) passa de 1,0574 (linear) para 0,9992 (quadrático), e os desvios por faixa no modelo linear seguem o padrão
+  sistemático de sinais (-, -, +, +, +, -) característico de curvatura omitida.
+  • Em nossa verificação independente, padronizando os resíduos agrupados por EE_g = √(∑_{i∈g} p̂ᵢ(1 - p̂ᵢ))/n_g: nas
+  6 faixas, o modelo linear tem 5/6 faixas com |z_g| > 2 (max|z_g| = 7, 31, χ² = 145, 36), enquanto o quadrático
+  tem 0/6 (max|z_g| = 0, 52, χ² = 0, 90). Com 15 e 30 faixas de largura igual, o linear falha em 12/15 e 16/30
+  faixas, enquanto o quadrático mantém 0/15 (max|z_g| = 1, 15) e 0/30 (max|z_g| = 1, 56).
+  • Correção proposta:
+      1. Incluir um gráfico de resíduos agrupados (binned residuals) — por exemplo, 15 a 30 faixas (ou quantis) —
+      plotando
+          ‾
+    Ȳ_g - p̂g
+
+  (ou z_g) contra distância/probabilidade ajustada, com linha zero e bandas aproximadas ±2 EE_g, comparando linear
+  e quadrático.
+  2. Se mantiver gráficos de resíduos individuais (de forma mais compacta, focados no modelo final), adicionar
+  curva suavizada ou focar nos resíduos de deviance/Pearson explicando por que seus extremos refletem eventos raros
+  nas bordas (d ≈ 1 e d ≈ 30).
+  3. Na tabela de faixas, acrescentar a coluna de resíduo médio (
+          ‾
+    Ȳ_g - p̂g
+
+  ) e o resíduo padronizado z_g (e reportar ∑ r_P²/gl).
+
+  2. Ausência de interpretação dos coeficientes, incerteza e odds ratio variável no modelo final (quadrático)
+  • Categoria: Lacuna estatística.
+  • Arquivos e trechos: practicas/practica_02/secciones/ejercicio_01.qmd:42-64,
+  practicas/practica_02/resultados/ejercicio_01_modelo_cuadratico_resumen.txt:11-16.
+  • Por que importa: O relatório interpreta corretamente o coeficiente e a odds ratio do modelo linear preliminar,
+  mas não interpreta os coeficientes do modelo quadrático proposto como modelo final, nem informa seus erros-padrão
+  ou intervalos de confiança. Em um modelo logístico com termo quadrático, a odds ratio por metro adicional não é
+  constante: depende da distância d, via
+
+    Δ logit(p̂) = β̂₁ + β̂₂(2d + 1),     OR(d → d + 1) = exp(β̂₁ + β̂₂(2d + 1)).
+
+  Nos dados ajustados, OR para +1 m passa de 0,903 (2 → 3 m, -9, 7% nas odds) para 0,849 (10 → 11 m), 0,786 (20 →
+  21 m) e 0,733 (29 → 30 m, -26, 7% nas odds). Tampouco se verifica no texto que a derivada estimada β̂₁ + 2β̂₂d é
+  estritamente negativa em [1, 30] (vértice em d^* ≈ -10, 66 m).
+  • Correção proposta: Acrescentar os erros-padrão (ou IC 95% de Wald/perfil) dos três coeficientes do modelo final
+  — (3, 004 ± 0, 074;  -0, 0823 ± 0, 0097;  -0, 00386 ± 0, 00030) —, explicar a variação da odds ratio com a
+  distância usando 2–3 distâncias ilustrativas e confirmar a monotonicidade decrescente da curva ajustada no
+  intervalo [1, 30].
+  3. Erro conceitual de rotulagem: odds_ratio atribuída ao intercepto no código e resultados do modelo linear
+
+  • Categoria: Erro estatístico.
+  • Arquivos e trechos: practicas/practica_02/ejercicio_01_modelo_linear.R:19-24,
+  practicas/practica_02/resultados/ejercicio_01_modelo_lineal_coeficientes.csv:1-3,
+  practicas/practica_02/resultados/ejercicio_01_modelo_lineal_resumen.txt:26-29.
+  • Por que importa: exp(β̂₀) = 47, 4038 representa as odds estimadas de recepção em d = 0 (fora do domínio), e não
+  uma odds ratio (razão de odds). Embora practicas/practica_02/secciones/ejercicio_01.qmd:28 evite esse erro no
+  texto, o script, o CSV e o resumo .txt rotulam explicitamente 47.4038 como odds_ratio.
+  • Correção proposta: Renomear a coluna para exp_estimativa (ou deixar odds_ratio = NA na linha do intercepto e
+  indicar odds_en_d0 em nota/coluna apropriada), corrigindo o comentário da linha 19 do script.
+  4. Imprecisão terminológica: chamar as probabilidades verdadeiras da simulação de "probabilidades observadas"
+
+  • Categoria: Erro estatístico / terminológico.
+  • Arquivos e trechos: practicas/practica_02/secciones/ejercicio_01.qmd:18,
+  practicas/practica_02/ejercicio_01_simulacion.R:52, practicas/practica_02/resultados/ejercicio_01_resumen.txt:25,
+  practicas/practica_02/ia/ejercicio_01.md:52.
+  • Por que importa: O texto afirma "Las probabilidades observadas oscilaron entre 0,047428 y 0,948628". Em dados
+  binários individuais, a probabilidade pᵢ não é observada — observa-se apenas Yᵢ ∈ {0, 1}. O intervalo [0,047428;
+  0,948628] corresponde às probabilidades verdadeiras (geradoras) avaliadas nas 30.000 distâncias simuladas.
+  Confundir probabilidade geradora com probabilidade observada compromete o rigor conceitual exigido na disciplina.
+  • Correção proposta: Substituir "probabilidades observadas" por "probabilidades verdaderas (generadoras)
+  evaluadas en las distancias simuladas" no texto, no script de simulação e no resumo.
+  5. Interpretação superficial da análise de influência e ausência de análise de sensibilidade
+  • Categoria: Lacuna estatística.
+  • Arquivos e trechos: practicas/practica_02/secciones/ejercicio_01.qmd:92,
+  practicas/practica_02/ejercicio_01_diagnostico.R:51-59,
+  practicas/practica_02/resultados/ejercicio_01_diagnostico_influencia.csv.
+  • Por que importa: O texto informa que 1.350 pacotes (4,5% da amostra) excedem 4/n = 0, 000133 no modelo
+  quadrático e 162 excedem 2k/n = 0, 0002, sem explicar o que são esses pontos nem avaliar impacto prático. Para um
+  leitor ou avaliador, "1.350 pacotes acima do limiar de Cook" sem contextualização pode parecer um problema não
+  investigado.
+      • Em nossa verificação independente:
+	  • O máximo de Cook (0,001268, linha 20166: d = 1, 005 m, Y = 0, p̂ = 0, 949) é desprezível em escala
+	  absoluta (≪ 0, 5 ou 1).
+	  • Os 1.350 pacotes com Dᵢ > 4/n são simplesmente eventos Bernoulli raros e legítimos nas bordas (717
+	  perdas Y = 0 em d ∈ [1, 00;  9, 36] m e 633 recepções Y = 1 em d ∈ [24, 66;  30, 00] m); os 162 pontos
+	  com leverage > 2k/n concentram-se em d ∈ [1, 001;  1, 159] m (linha 18082 tem h = 0, 0002056).
+	  • Análise de sensibilidade: excluir a observação de maior Cook altera a probabilidade prevista em no
+	  máximo 0,00019; excluir as 10 maiores altera em no máximo 0,00192; excluir as 162 com maior leverage
+	  altera em no máximo 0,00007. Em contrapartida, excluir os 1.350 pontos com Dᵢ > 4/n introduziria viés
+	  severo (β̂₀ salta de 3,00 para 5,10 e as previsões mudam até 9,6 pontos percentuais), pois removeria
+	  ocorrências válidas das caudas!
+
+  • Correção proposta: Explicar explicitamente por que 4/n dispara em ~4,5% das observações mesmo sob o modelo
+  verdadeiro em n = 30.000, descrever o perfil dos pontos extremos (ex.: linha 20166 e 18082), mencionar que
+  D_{max} = 0, 00127 indica ausência prática de observação individual influente e incorporar uma breve verificação
+  de sensibilidade (removendo o máximo/top-10 de Cook e os pontos de maior leverage), contrastando com o erro
+  metodológico que seria excluir os 1.350 casos.
+  ──────
+  Prioridade Média
+  6. Violação das regras de idioma em AGENTS.md e inconsistência de nomes nos scripts e CSVs
+
+  • Categoria: Problema de reprodutibilidade / conformidade com AGENTS.md.
+  • Arquivos e trechos: AGENTS.md:9-16, practicas/practica_02/ejercicio_01_modelo_linear.R:1-40,
+  practicas/practica_02/ejercicio_01_modelo_quadratico.R:1-55,
+  practicas/practica_02/ejercicio_01_diagnostico.R:1-114.
+  • Por que importa: AGENTS.md estabelece "Idioma de los entregables: español" e "Comentar el código en español".
+  Enquanto practicas/practica_02/ejercicio_01_simulacion.R está em espanhol, os outros três scripts misturam
+  português e espanhol: nomes de arquivo em português (modelo_linear.R, modelo_quadratico.R) geram saídas em
+  espanhol (modelo_lineal_*, modelo_cuadratico_*), comentários e variáveis estão em português (diretorio, dados,
+  faixa), e colunas de CSV mudam de recebimento_estimado para recepcao_linear entre um arquivo e outro.
+  • Correção proposta: Padronizar comentários, nomes de variáveis e cabeçalhos de CSV para espanhol (e, se viável
+  antes da entrega, renomear os scripts para ejercicio_01_modelo_lineal.R e ejercicio_01_modelo_cuadratico.R,
+  atualizando referências em ia/ejercicio_01.md).
+  7. Estratégia de modelagem pode ser fortalecida (AIC/BIC, verificação de termo cúbico e centralização de d)
+  • Categoria: Lacuna metodológica / sugestão estatística.
+  • Arquivos e trechos: practicas/practica_02/secciones/ejercicio_01.qmd:67-70,
+  practicas/practica_02/secciones/ejercicio_01.qmd:94.
+  • Por que importa: A rubrica valoriza "Se establece una estrategia de modelización para proporcionar un modelo
+  final". Atualmente, o fluxo testa apenas linear vs. quadrático (o que pode soar guiado apenas pelo conhecimento
+  prévio da fórmula simulada).
+      • Acrescentar critérios de informação já produzidos pelo R (AIC: 27.230,1 → 27.065,2, ΔAIC = 164, 9; BIC: 27.
+      246,7 → 27.090,2, ΔBIC = 156, 6) e uma verificação de suficiência contra um termo cúbico d³ (Δdeviance = 0,
+      449, gl=1, p = 0, 503) mostra que a decisão de parar no modelo quadrático decorre dos dados observados, não
+      de saber a equação geradora.
+      • Vale também mencionar brevemente a colinearidade entre d e d² (r ≈ 0, 97) quando não centralizados (não
+      altera previsões nem deviance, mas afeta interpretação do intercepto e erros-padrão individuais).
+  • Correção proposta: Estruturar a estratégia de modelagem em etapas explícitas: (i) especificação base (linear),
+  (ii) detecção de não linearidade no logit via comparação aninhada (LRT + AIC/BIC + magnitudes práticas + resíduos
+  agrupados), (iii) verificação de parcimônia (termo cúbico não significativo), e (iv) diagnóstico final do modelo
+  escolhido.
+  8. Convenção de diretório de execução dos scripts diverge da Prática 1 e do README.md
+  • Categoria: Problema de reprodutibilidade.
+  • Arquivos e trechos: README.md:34-42, practicas/practica_02/ejercicio_01_simulacion.R:40,
+  practicas/practica_02/ejercicio_01_modelo_linear.R:3.
+  • Por que importa: O README.md orienta executar scripts a partir do diretório da prática (cd
+  practicas/practica_01; Rscript ...), mas os scripts da Prática 2 fixam practicas/practica_02/resultados e falham
+  com erro de arquivo inexistente se executados dentro de practicas/practica_02/ (comprovado em teste). Além disso,
+  há dependência sequencial entre os 4 scripts sem verificação/aviso claro de pré-requisitos.
+  • Correção proposta: Documentar a ordem exata de execução e o diretório de trabalho (no README.md e nos
+  cabeçalhos) ou tornar os caminhos robustos a ambos os diretórios de invocação (ex.: checar dir.
+  exists('resultados') vs dir.exists('practicas/practica_02/resultados')).
+
+  9. Registro de IA: resumo desatualizado no cabeçalho e ausência de preservação das respostas completas/diálogo
+  • Categoria: Conformidade com o enunciado e AGENTS.md.
+  • Arquivos e trechos: practicas/practica_02/ia/ejercicio_01.md:9, practicas/practica_02/ia/ejercicio_01.md:42-47,
+  practicas/practica_02/ia/ejercicio_01.md:238, practicas/practica_02/enunciado.pdf.
+  • Por que importa:
+      • A linha 9 de practicas/practica_02/ia/ejercicio_01.md:9 ainda diz "la segunda etapa, documentada más abajo,
+      añade un ajuste lineal preliminar", omitindo as etapas 3 e 4.
+      • O enunciado pede indicar "qué IA has utilizado, cómo la has utilizado (indicando el prompt o prompts
+      utilizados) y cómo has integrado lo que te ha contestado la IA" e menciona "incluir el diálogo con la IA". O
+      arquivo registra os 4 prompts literais com fidelidade, mas resume as respostas da IA em parágrafos curtos —
+      deixando de fora, por exemplo, as explicações didáticas solicitadas nos prompts 1 e 2 e não explicitando o
+      que o estudante aceitou, ajustou ou verificou após ler cada resposta.
+      • Na etapa 4 (linha 238), não lista explicitamente os nomes dos 7 arquivos criados em resultados/.
+  • Correção proposta: Atualizar o resumo de alcance na linha 9; listar os arquivos criados na etapa 4; acrescentar
+  uma subseção breve por etapa (ou síntese final) explicitando como as respostas foram integradas/revisadas pelo
+  estudante; e, ao incorporar qualquer ajuste decorrente desta revisão, registrá-la como nova etapa no mesmo
+  documento.
+  ──────
+  Prioridade Baixa
+  10. Extensão do PDF (6 páginas vs. ~2 recomendadas), tabelas redundantes e avisos de rascunho no texto
+  • Categoria: Sugestão de apresentação.
+  • Arquivos e trechos: practicas/practica_02/secciones/ejercicio_01.qmd:18, L30-L38, L52-L60, L64, L94,
+  _output/practicas/practica_02/practica_02.pdf.
+  • Por que importa:
+      • O Exercício 1 ocupa atualmente 6 páginas inteiras em practica_02.pdf (sem incluir o diálogo de IA),
+      principalmente porque as Figuras 2 e 3 ocupam 2 páginas completas (páginas 4 e 5) e há repetição entre as
+      subseções 1.2 e 1.3 (as duas tabelas das 7 distâncias duplicam colunas do modelo linear e da curva
+      verdadeira).
+      • As 4 frases "Las comprobaciones fueron realizadas con Codex y están pendientes de revisión por el
+      estudiante" são corretas e transparentes durante o rascunho (seguindo AGENTS.md), mas deverão ser
+      revisadas/removidas do corpo acadêmico depois que o estudante validar os resultados, mantendo a atribuição
+      detalhada no anexo de IA.
+  • Correção proposta: Consolidar as tabelas de previsões nas 7 distâncias em uma única tabela, compactar a
+  apresentação gráfica de resíduos (substituindo as duas páginas pouco informativas por um painel enxuto focado no
+  modelo final + resíduos agrupados) e revisar as notas de pendência após a validação pessoal.
+  11. Detalhes de apresentação em figuras, tabelas e HTML compilado
+
+  • Categoria: Sugestão de apresentação.
+  • Arquivos e trechos: practicas/practica_02/ejercicio_01_diagnostico.R:71,
+  practicas/practica_02/resultados/ejercicio_01_diagnostico_residuos_cuadratico.png,
+  practicas/practica_02/resultados/ejercicio_01_modelos_comparacion.png,
+  practicas/practica_02/resultados/ejercicio_01_diagnostico_franjas.png,
+  practicas/practica_02/secciones/ejercicio_01.qmd:30-89.
+  • Problemas observados:
+      • Nas Figuras 2 e 3, os títulos internos usam nomes de objetos R sem acento nem maiúscula (cuadratico -
+      Respuesta, lineal - Pearson) e repetem exatamente o mesmo título nos painéis esquerdo e direito; além disso,
+      os eixos Y diferem entre os dois modelos.
+      • Na Figura 1, a curva do modelo quadrático (lty = 3, azul) fica quase oculta sob a linha preta contínua
+      (Verdadera), e o eixo X começa em 0 embora os dados comecem em 1 m.
+      • Na Figura 4, o eixo Y chama-se Proporción de recepción, embora represente também probabilidades médias
+      ajustadas; ligar 6 médias de faixas (sendo [1,5] de largura 4 m e as demais de 5 m) por retas pode induzir
+      leitura de função contínua.
+      • Nenhuma tabela em ejercicio_01.qmd tem legenda numerada (#tbl-...) nem referência cruzada no texto; as
+      figuras têm #fig-..., mas nunca são citadas com @fig-... no texto.
+      • Os gráficos usam ponto decimal (.) nos eixos enquanto o texto/tabelas usam vírgula (,).
+      • _output/practicas/practica_02/practica_02.html está desatualizado (28 dez, antes da redação do exercício 1),
+      enquanto practica_02.pdf está atualizado (29 dez 10:33).
+  • Correção proposta: Corrigir ortografia/títulos dos painéis, padronizar escalas, melhorar contraste visual na
+  Figura 1 (ex.: linha verdadeira mais grossa e cinza-clara/preta tracejada por baixo da quadrática), adicionar
+  legendas #tbl-... e citações @fig-.../@tbl-..., e recompilar ambos PDF e HTML após as correções finais.
+  ──────
+  Verificação resumida dos 9 critérios solicitados
+  1. Cenário e simulação vs. código: Coerente e honesto quanto a não ser modelo físico de propagação nem calibrado
+  em medições reais. Único deslize: chamar pᵢ simuladas de "probabilidades observadas" (Achado 4).
+  2. Reprodutibilidade: Excelente em R 4.3.3 — todos os 17 arquivos reproduzidos byte a byte em diretório isolado.
+  Ressalvas: caminho fixo a partir da raiz diverge de README.md (Achado 8) e comentários/nomes misturam português e
+  espanhol (Achado 6).
+  3. Fórmulas, coeficientes e interpretações: Fórmulas corretas e todos os valores numéricos conferidos sem erro de
+  cálculo/arredondamento. Pontos a corrigir: odds_ratio aplicada ao intercepto no CSV/script linear (Achado 3) e
+  ausência de interpretação/incerteza/OR variável no modelo quadrático final (Achado 2).
+  4. Comparação dos modelos e escolha final: Bem fundamentada por LRT (ΔDev = 166, 876, gl=1, p = 3, 56 × 10⁻³⁸),
+  magnitude prática (max|Δp̂| = 0, 04055) e discrepâncias por faixa (0,0401 vs 0,0029). Melhorável com AIC/BIC,
+  análise do padrão de sinais das faixas e teste de termo cúbico (Achados 1 e 7).
+  5. Análise gráfica e numérica dos resíduos: Reconhece corretamente as duas bandas esperadas em dados binários,
+  mas carece de resíduos agrupados padronizados, gráfico de resíduos agrupados com bandas ±2 EE e exploração
+  numérica mais rica (Achado 1).
+  6. Análise de influência e sensibilidade: Trata corretamente 4/n e 2k/n como exploratórios sem remover dados, mas
+  não explica o comportamento esperado de 4/n em n = 30.000 binário, não inspeciona as linhas extremas nem faz
+  análise de sensibilidade (Achado 5).
+  7. Gráficos e tabelas: Valores numéricos 100% coerentes com os CSVs/TXTs. Pendências estéticas e de clareza:
+  títulos sem acento (cuadratico), títulos duplicados nos painéis, sobreposição na Figura 1, eixo Y na Figura 4,
+  ausência de títulos/referências cruzadas em tabelas e figuras, e extensão de 6 páginas (Achados 10 e 11).
+  8. Limitações: Independência condicionada à distância, ausência de validação real, não extrapolação e limitações
+  do agrupamento estão bem declaradas. Sugere-se explicitar ainda: sobredispersão/correlação em rajadas em redes
+  reais, dependência de uma única realização simulada sob família geradora conhecida (sem erro de especificação), e
+  colinearidade de d com d² não centralizados.
+  9. Registro de IA: Prompts literais, ferramenta, modelo/esforço e separação entre verificações da IA e do 
+  estudante muito bem mantidos. Ajustes necessários: atualizar a linha de alcance (linha 9), listar arquivos
+  gerados na etapa 4 e detalhar como as respostas da IA foram integradas/revisadas (Achado 9).
+  ──────
+  Transparência da revisão
+
+  • Efetivamente verificado:
+      • Leitura completa de AGENTS.md, README.md, _quarto.yml, practica_02/enunciado.pdf, practica_02.qmd, 
+      secciones/ejercicio_01.qmd, ia/ejercicio_01.md, dos 4 scripts R, de todos os CSVs e TXTs gerados, das 4
+      figuras PNG e do practica_02.pdf compilado.
+      • Reprodução independente completa: cópia dos 4 scripts para /tmp/med_review_ej01, execução sequencial com
+      Rscript (R 4.3.3) a partir da raiz temporária e comparação binária (cmp -s) dos 17 arquivos resultantes com
+      practicas/practica_02/resultados/ (17/17 idênticos). Teste adicional de execução a partir de
+      practicas/practica_02/, confirmando falha por caminho relativo. Remoção do diretório temporário ao final e
+      confirmação via git status -s de que nenhum arquivo do projeto foi alterado.
+      • Auditoria estatística independente em R sobre os dados simulados: verificação de coeficientes, erros-padrão,
+      IC 95% de Wald, AIC/BIC, vértice e derivada da quadrática, odds ratios em múltiplas distâncias, resíduos
+      agrupados padronizados (6, 15 e 30 faixas), razão ∑ r_P²/gl, teste LRT contra modelo cúbico, inspeção das
+      observações extremas de Cook e leverage, e análise de sensibilidade (exclusão do máximo de Cook, top-10 Cook,
+      162 pontos de maior leverage e 1.350 pontos com Dᵢ > 4/n).
+  • Não verificado:
+      • Recompilação de practica_02.qmd para PDF/HTML via quarto render (evitada para não modificar _output/).
+      • Conteúdo original integral das conversas externas com OpenAI Codex fora do que foi registrado em
+      practicas/practica_02/ia/ejercicio_01.md.
+  • Hipóteses adotadas:
+      • A revisão assumiu que os demais exercícios da Prática 2 ainda estão pendentes (como consta nas respectivas
+      seções) e que a formatação definitiva será consolidada ao final da prática, conforme AGENTS.md.
+  • Identificação da revisão (para o registro de IA):
+      • Ferramenta: Antigravity (CLI).
+      • Modelo: Gemini Neon.
+      • Esforço de raciocínio: Alto (High).*

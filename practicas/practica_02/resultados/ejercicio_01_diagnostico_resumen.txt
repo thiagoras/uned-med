@@ -1,0 +1,95 @@
+Convergencia y avisos:
+lineal: convergencia = TRUE; avisos = ninguno
+cuadratico: convergencia = TRUE; avisos = ninguno
+
+Comparación de deviances (prueba de razón de verosimilitudes):
+Analysis of Deviance Table
+
+Model 1: Y ~ distancia_m
+Model 2: Y ~ distancia_m + I(distancia_m^2)
+  Resid. Df  Resid. Dev Df    Deviance   Pr(>Chi)
+1     29998 27226.12438
+2     29997 27059.24859  1 166.8757864 < 2.22e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Valor p numérico: 3.560919709e-38
+
+Diferencias absolutas en probabilidades ajustadas para los 30000 paquetes:
+        media       mediana           p95        maximo
+0.02224839504 0.02321010802 0.03979763268 0.04054725896
+
+Resúmenes numéricos de residuos:
+     modelo   residuo      minimo          q1     mediana          media
+     lineal respuesta -0.97465851 -0.20499905 0.044806329 -1.2878842e-15
+     lineal   pearson -6.20169103 -0.50779931 0.216582800 -1.8307176e-02
+     lineal  deviance -2.71120347 -0.67736545 0.302790893  3.5094992e-02
+ cuadratico respuesta -0.94871464 -0.18533485 0.067147041  5.0966886e-15
+ cuadratico   pearson -4.30101641 -0.47696770 0.268291456 -1.7011302e-04
+ cuadratico  deviance -2.43735511 -0.64027823 0.372847664  4.7175701e-02
+         q3     maximo
+ 0.20621373 0.91563698
+ 0.50969104 3.29447044
+ 0.67961906 2.22379234
+ 0.19006561 0.94972021
+ 0.48442534 4.34611383
+ 0.64931046 2.44546601
+
+Proporciones por franja:
+  franja    n distancia_media  observada     lineal cuadratico
+   [1,5] 4266       2.9770928 0.93975621 0.96131216 0.93781835
+  (5,10] 5239       7.5598578 0.89253674 0.90459752 0.89448522
+ (10,15] 5148      12.5235580 0.78982129 0.77352457 0.79270217
+ (15,20] 5076      17.5248140 0.59160757 0.55154547 0.58902747
+ (20,25] 5063      22.5189432 0.31285799 0.30773446 0.31233873
+ (25,30] 5208      27.5124587 0.10733487 0.13768185 0.10713396
+ diferencia_observada_lineal diferencia_observada_cuadratico
+                -0.021555945                   0.00193786597
+                -0.012060775                  -0.00194847792
+                 0.016296723                  -0.00288087692
+                 0.040062099                   0.00258009367
+                 0.005123526                   0.00051925972
+                -0.030346984                   0.00020090757
+
+Residuos agrupados estandarizados:
+  franja    n     modelo  residuo_medio           z
+   [1,5] 4266     lineal -0.02155594532 -7.30835137
+   [1,5] 4266 cuadratico  0.00193786597  0.52436344
+  (5,10] 5239     lineal -0.01206077475 -2.98285124
+  (5,10] 5239 cuadratico -0.00194847792 -0.45995645
+ (10,15] 5148     lineal  0.01629672320  2.81500286
+ (10,15] 5148 cuadratico -0.00288087692 -0.51265010
+ (15,20] 5076     lineal  0.04006209862  5.80222428
+ (15,20] 5076 cuadratico  0.00258009367  0.37801135
+ (20,25] 5063     lineal  0.00512352605  0.79731401
+ (20,25] 5063 cuadratico  0.00051925972  0.08085829
+ (25,30] 5208     lineal -0.03034698433 -6.38928487
+ (25,30] 5208 cuadratico  0.00020090757  0.04726467
+
+Pearson al cuadrado / grados de libertad:
+     modelo      razon
+     lineal 1.05740702
+ cuadratico 0.99919624
+
+Sensibilidad, variación máxima en puntos porcentuales:
+ excluidos max_diferencia_pp
+         1       0.019487388
+        10       0.191778717
+
+Coeficientes cuadráticos y errores estándar:
+                      Estimate    Std. Error     z value      Pr(>|z|)
+(Intercept)       3.0042583166 0.07365583533  40.7877842 0.0000000e+00
+distancia_m      -0.0822847893 0.00967545504  -8.5044878 1.8239909e-17
+I(distancia_m^2) -0.0038605308 0.00029666371 -13.0131552 1.0299984e-38
+
+Odds ratio por metro en distancias ilustrativas:
+ distancia_inicial odds_ratio
+                 2 0.90340218
+                20 0.78618232
+
+Influencia (umbrales orientativos):
+     modelo parametros   umbral_cook n_cook_mayor      max_cook fila_max_cook
+     lineal          2 0.00013333333         1836 0.00081472237         20166
+ cuadratico          3 0.00013333333         1350 0.00126768366         20166
+ umbral_leverage n_leverage_mayor  max_leverage fila_max_leverage
+   0.00013333333                0 8.8535922e-05             22627
+   0.00020000000              162 2.0562836e-04             18082

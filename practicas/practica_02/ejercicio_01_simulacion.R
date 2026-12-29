@@ -49,7 +49,7 @@ resumen_texto <- capture.output({
   cat('Proporción perdida: ', mean(Y == 0), '\n')
   cat('\nResumen por distancia (metros):\n')
   print(resumen, row.names = FALSE, digits = 8)
-  cat('\nRango observado de probabilidades:', range(probabilidad), '\n')
+  cat('\nRango de probabilidades de generación en las distancias simuladas:', range(probabilidad), '\n')
   cat('Valores observados de Y:', sort(unique(Y)), '\n')
   cat('Comprobaciones de rango, valores binarios y monotonía: superadas.\n')
 })

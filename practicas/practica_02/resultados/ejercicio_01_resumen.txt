@@ -22,6 +22,6 @@ Resumen por distancia (metros):
      (20,25]     5063           0.31285799         0.687142011
      (25,30]     5208           0.10733487         0.892665131
 
-Rango observado de probabilidades: 0.04742796 0.9486276
+Rango de probabilidades de generación en las distancias simuladas: 0.04742796 0.9486276
 Valores observados de Y: 0 1
 Comprobaciones de rango, valores binarios y monotonía: superadas.
