@@ -1,0 +1,17 @@
+Frecuencias observadas
+     Recibidos Perdidos
+20 m        40       60
+10 m        60       40
+
+Frecuencias esperadas bajo H0
+     Recibidos Perdidos
+20 m        50       50
+10 m        50       50
+
+Proporción combinada = 0.50
+Error estándar = 0.07071 (7.07 puntos porcentuales)
+z = -2.8284, z² = 8
+X² de Pearson sin corrección = 8
+G² = 8.0542
+Orden inverso (10 m, 20 m)
+z = 2.8284, G² = 8.0542

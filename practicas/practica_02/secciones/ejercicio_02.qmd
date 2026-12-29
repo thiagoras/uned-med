@@ -1,3 +1,57 @@
 # Ejercicio 2
 
-Pendiente de realización.
+**b) Falso.** La equivalencia asintótica corresponde a $G^2$ y $z^2$.
+
+Consideremos dos grupos binomiales independientes. Bajo la hipótesis nula
+$H_0:p_1=p_2$, se estima una probabilidad común mediante la proporción
+combinada $\hat p$. El estadístico de comparación es
+
+$$
+z=\frac{\hat p_1-\hat p_2}
+{\sqrt{\hat p(1-\hat p)(1/n_1+1/n_2)}}.
+$$
+
+En una tabla $2\times2$, sin corrección de continuidad, se cumple
+exactamente $z^2=X^2$, donde $X^2$ es el estadístico chi-cuadrado de Pearson.
+Bajo $H_0$, con probabilidades interiores a $(0,1)$ y ambos tamaños
+muestrales creciendo en proporciones estables y positivas, los estadísticos
+de Pearson y de razón de verosimilitudes son asintóticamente equivalentes:
+
+$$
+G^2-X^2\xrightarrow{p}0
+\quad\Longrightarrow\quad
+G^2-z^2\xrightarrow{p}0.
+$$
+
+El estadístico $z$ converge a una normal estándar y puede ser negativo,
+mientras que $G^2$ es no negativo y converge a una distribución
+chi-cuadrado con un grado de libertad.
+
+Por ejemplo, consideremos estos paquetes Wi-Fi hipotéticos:
+
+| Distancia | Recibidos | Perdidos |
+|:---|---:|---:|
+| 20 m | 40 | 60 |
+| 10 m | 60 | 40 |
+
+La proporción combinada es $0{,}50$, por lo que se esperan 50 paquetes
+por celda. El error estándar de la diferencia es aproximadamente
+$0{,}07071$, equivalente a 7,07 puntos porcentuales. Así,
+
+$$
+z=\frac{0{,}40-0{,}60}{0{,}07071}
+\approx-2{,}8284,
+\qquad z^2=8.
+$$
+
+Agrupando las dos celdas de 60 y las dos de 40, se obtiene
+
+$$
+G^2=2\left[120\ln\left(\frac{60}{50}\right)
++80\ln\left(\frac{40}{50}\right)\right]
+\approx8{,}0542.
+$$
+
+Al invertir las filas, $z$ cambia de signo y $G^2$ conserva su valor.
+El ejemplo ilustra la distinción y el resultado asintótico fundamenta
+la respuesta.
